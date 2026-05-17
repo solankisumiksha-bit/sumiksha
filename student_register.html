@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration | College BES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --bg: #0b0f1e;
+            --glass: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.05), transparent);
+            z-index: -1;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #60a5fa, #a855f7);
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .step {
+            width: 40px;
+            height: 6px;
+            background: var(--border);
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .step.active {
+            background: var(--primary);
+            width: 60px;
+        }
+
+        .network-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            margin-bottom: 20px;
+            padding: 8px;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .network-status.online {
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .network-status.offline {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .network-status .retry-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            cursor: pointer;
+            margin-left: 8px;
+            display: none;
+        }
+
+        .network-status.offline .retry-btn {
+            display: inline-block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-left: 4px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        .input-wrapper input,
+        .input-wrapper select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 14px 14px 48px;
+            color: white;
+            font-size: 0.95rem;
+            transition: 0.3s;
+            outline: none;
+        }
+
+        .input-wrapper input:focus,
+        .input-wrapper select:focus {
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn-register {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-register:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-register:disabled {
+            background: var(--muted);
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.6;
+        }
+
+        .footer-links {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .footer-links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Overlay Styles */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11, 15, 30, 0.95);
+            backdrop-filter: blur(10px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .overlay i {
+            font-size: 5rem;
+            color: #10b981;
+            margin-bottom: 24px;
+        }
+
+        .overlay h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .overlay p {
+            color: var(--muted);
+            margin-bottom: 30px;
+        }
+
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 5px solid var(--glass);
+            border-bottom-color: var(--primary);
+            border-radius: 50%;
+            display: inline-block;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Students Registeration Form</h1>
+            <p>Join the College BES academic community</p>
+        </div>
+
+        <div class="step-indicator">
+            <div class="step active"></div>
+            <div class="step"></div>
+            <div class="step"></div>
+        </div>
+
+        <div id="netStatus" class="network-status online">
+            <i class="fas fa-signal"></i>
+            <span>Checking System Connectivity...</span>
+        </div>
+
+        <form id="registrationForm">
+            <div class="form-grid">
+                <!-- Personal Info -->
+                <div class="input-group">
+                    <label>Full Legal Name</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <input type="text" name="fullname" placeholder="e.g. John Smith" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>University Username</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-id-badge"></i>
+                        <input type="text" name="username" placeholder="Choose a unique ID" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" name="email" placeholder="student@example.edu" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Mobile Number</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-phone"></i>
+                        <input type="tel" name="mobile" placeholder="+1 (555) 000-0000" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Department</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-graduation-cap"></i>
+                        <select name="department" id="department-select" required>
+                            <option value="" disabled selected>Select Department</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Password</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password" placeholder="Create a secure key" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Gender</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-venus-mars"></i>
+                        <select name="gender" required>
+                            <option value="" disabled selected>Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-register" id="submitBtn">
+                <span>Continue to Payment</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="footer-links">
+            Already have an account? <a href="/student-login">Sign in here</a>
+        </div>
+    </div>
+
+    <!-- Success Overlay -->
+    <div class="overlay" id="successOverlay">
+        <i class="fas fa-check-circle"></i>
+        <h2>Registration Successful!</h2>
+        <p>Your academic profile has been created. Redirecting to secure payment portal...</p>
+        <span class="loader"></span>
+    </div>
+
+    <script>
+        // Network Status Check
+        async function updateOnlineStatus() {
+            const status = document.getElementById('netStatus');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (!navigator.onLine) {
+                status.className = 'network-status offline';
+                status.innerHTML = '<i class="fas fa-wifi-slash"></i> <span>Browser Offline</span> <button class="retry-btn" onclick="updateOnlineStatus()">Retry</button>';
+                if (submitBtn) submitBtn.disabled = true;
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/status', { cache: 'no-store' });
+                const data = await res.json();
+
+                if (data.backend === 'connected' && data.database === 'connected') {
+                    status.className = 'network-status online';
+                    status.innerHTML = '<i class="fas fa-check-circle"></i> <span>System Fully Operational</span>';
+                    if (submitBtn) submitBtn.disabled = false;
+                } else if (data.backend === 'connected') {
+                    status.className = 'network-status offline';
+                    status.innerHTML = '<i class="fas fa-database"></i> <span>Database Syncing...</span> <button class="retry-btn" onclick="updateOnlineStatus()">Retry</button>';
+                    if (submitBtn) submitBtn.disabled = true;
+                }
+            } catch (e) {
+                status.className = 'network-status offline';
+                status.innerHTML = '<i class="fas fa-server"></i> <span>Waiting for Server...</span> <button class="retry-btn" onclick="updateOnlineStatus()">Retry</button>';
+                if (submitBtn) submitBtn.disabled = true;
+            }
+        }
+
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        setInterval(updateOnlineStatus, 10000); // Check every 10 seconds
+        updateOnlineStatus();
+
+        // Load departments from API
+        async function loadDepartments() {
+            try {
+                const res = await fetch('/api/departments');
+                const depts = await res.json();
+                const select = document.getElementById('department-select');
+
+                depts.forEach(dept => {
+                    const opt = document.createElement('option');
+                    opt.value = dept.name;
+                    opt.textContent = `${dept.name} (Fees: ₹${parseFloat(dept.fees || 0).toLocaleString()})`;
+                    select.appendChild(opt);
+                });
+            } catch (e) {
+                console.error("Failed to load departments:", e);
+                // Fallback depts with sample fees
+                const fallbacks = [
+                    {name: "Computer Science", fees: 50000},
+                    {name: "Information Technology", fees: 45000},
+                    {name: "Electronics", fees: 40000},
+                    {name: "Mechanical", fees: 42000}
+                ];
+                const select = document.getElementById('department-select');
+                fallbacks.forEach(dept => {
+                    const opt = document.createElement('option');
+                    opt.value = dept.name;
+                    opt.textContent = `${dept.name} (Fees: ₹${parseFloat(dept.fees || 0).toLocaleString()})`;
+                    select.appendChild(opt);
+                });
+            }
+        }
+
+        loadDepartments();
+
+        // Handle form submission
+        document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const overlay = document.getElementById('successOverlay');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader" style="width: 20px; height: 20px; border-width: 3px;"></span> Processing...';
+
+            const formData = new FormData(e.target);
+
+            try {
+                if (!navigator.onLine) throw new Error('OFFLINE');
+
+                const res = await fetch('/api/student/register', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!res.ok) {
+                    const errorData = await res.json().catch(() => ({}));
+                    throw new Error(errorData.error || `Server error (${res.status})`);
+                }
+
+                const data = await res.json();
+
+                if (data.success) {
+                    overlay.style.display = 'flex';
+                    setTimeout(() => {
+                        window.location.href = '/payment';
+                    }, 2500);
+                } else {
+                    throw new Error(data.error || 'Registration failed');
+                }
+            } catch (error) {
+                if (error.message === 'OFFLINE') {
+                    alert('You are currently offline. Please check your internet connection.');
+                } else {
+                    alert('Registration Error: ' + error.message);
+                }
+                btn.disabled = false;
+                btn.innerHTML = '<span>Continue to Payment</span> <i class="fas fa-arrow-right"></i>';
+            }
+        });
+    </script>
+</body>
+
+</html>

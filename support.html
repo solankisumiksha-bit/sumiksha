@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support & Contact | College ERP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #38bdf8;
+      --bg: #0b0f1e;
+      --glass: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f1f5f9;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+    }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 30px;
+    }
+
+    nav {
+      padding: 20px 80px;
+      display: flex;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.3);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 60px auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      text-align: center;
+      margin-bottom: 40px;
+      color: var(--primary);
+    }
+
+    .support-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 40px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 20px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: #fff;
+    }
+
+    .btn-send {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .faq-item {
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .faq-item h4 {
+      margin: 0 0 10px 0;
+      color: var(--primary);
+    }
+
+    .faq-item p {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    /* RESPONSIVE */
+    .menu-toggle {
+        display: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #fff;
+    }
+
+    @media (max-width: 992px) {
+        nav {
+            padding: 15px 5% !important;
+        }
+
+        .menu-toggle {
+            display: block;
+        }
+
+        .nav-links {
+            position: fixed;
+            top: 75px;
+            left: -100%;
+            width: 100%;
+            height: calc(100vh - 75px);
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(20px);
+            flex-direction: column;
+            justify-content: center;
+            gap: 30px;
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 999;
+            padding: 40px !important;
+        }
+
+        .nav-links.active {
+            left: 0;
+        }
+
+        .support-grid {
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .container {
+            margin: 40px auto;
+        }
+
+        .glass {
+            padding: 20px;
+        }
+    }
+  </style>
+</head>
+
+<body>
+  <nav style="padding: 20px 8%; display: flex; justify-content: space-between; align-items: center; background: rgba(0, 0, 0, 0.4); border-bottom: 1px solid var(--border); backdrop-filter: blur(10px); position: fixed; width: 100%; top: 0; left: 0; z-index: 1000; box-sizing: border-box;">
+        <a href="/" style="color: #fff; text-decoration: none; font-weight: 700; font-size: 1.5rem; display: flex; align-items: center; gap: 10px;">🎓 College ERP</a>
+        <div class="nav-links" id="navLinks" style="display: flex; gap: 30px; align-items: center;">
+            <a href="/" style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Home</a>
+            <a href="/courses" style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Courses</a>
+            <a href="/placements" style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Placements</a>
+            <a href="/admissions" style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Admissions</a>
+            <a href="/events" style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Events</a>
+            <a href="/support" style="color: #fff; text-decoration: none; font-size: 0.95rem; font-weight: bold;">Support</a>
+        </div>
+        <div class="menu-toggle" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </div>
+  </nav>
+  <div style="height: 100px;"></div>
+  <div class="container">
+    <h1>Help Center & Support</h1>
+    <div class="support-grid">
+      <div class="glass">
+        <h3>Contact Admissions</h3>
+        <form id="supportForm">
+          <input type="text" id="name" placeholder="Full Name" required>
+          <input type="email" id="email" placeholder="Email Address" required>
+          <textarea id="message" rows="5" placeholder="How can we help?" required></textarea>
+          <button type="submit" class="btn-send" id="sendBtn">Send Message</button>
+        </form>
+      </div>
+      <div>
+        <div class="glass" style="margin-bottom: 20px;">
+          <h3>FAQs</h3>
+          <div class="faq-item">
+            <h4>Admissions</h4>
+            <p>Applications for the Fall semester close on June 30th.</p>
+          </div>
+          <div class="faq-item">
+            <h4>Fee Payment</h4>
+            <p>You can pay fees directly via the dashboard using any major card.</p>
+          </div>
+        </div>
+        <div class="glass">
+          <h3>Emergency Contact</h3>
+          <p>📞 +1 (555) 123-4567</p>
+          <p>📧 help@college.edu</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    function toggleMenu() {
+      const navLinks = document.getElementById('navLinks');
+      const menuToggle = document.querySelector('.menu-toggle i');
+      navLinks.classList.toggle('active');
+      menuToggle.classList.toggle('fa-bars');
+      menuToggle.classList.toggle('fa-times');
+    }
+
+    document.getElementById('supportForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('sendBtn');
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const message = document.getElementById('message').value;
+
+      btn.disabled = true;
+      btn.innerText = 'Sending...';
+
+      try {
+        const res = await fetch('/api/support', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, message })
+        });
+        
+        if (res.ok) {
+          alert('Message sent successfully! Our team will contact you soon.');
+          document.getElementById('supportForm').reset();
+        } else {
+          alert('Failed to send message. Please try again.');
+        }
+      } catch (err) {
+        alert('An error occurred. Please check your connection.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Send Message';
+      }
+    });
+  </script>
+</body>
+
+</html>

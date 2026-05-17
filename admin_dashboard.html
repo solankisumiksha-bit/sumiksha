@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | College BES</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        /* GLOBAL CSS VARIABLES */
+        :root {
+            --primary: #3b82f6;
+            --primary-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --bg-dark: #0f172a;
+            --bg-light: #f8fafc;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #38bdf8;
+            --accent: #8b5cf6;
+            --radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(56, 189, 248, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at bottom right, rgba(139, 92, 246, 0.15) 0%, transparent 50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* GLASSMORPHISM UTILITIES */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* TYPOGRAPHY */
+        h1 { font-size: 2.5rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
+        h2 { font-size: 1.8rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; }
+        h3 { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.4; }
+        h4, h5, h6 { font-weight: 600; letter-spacing: -0.01em; }
+        p { font-size: 1rem; line-height: 1.6; color: var(--text-muted); }
+        .text-muted { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+
+        .text-gradient {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hamburger {
+            display: none;
+            padding: 0.6rem;
+            color: var(--text-main);
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 1001;
+            transition: all 0.3s ease;
+            line-height: 1;
+        }
+
+        /* LAYOUT: SIDEBAR + MAIN */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            padding: 1.5rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .sidebar-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            padding-left: 0.5rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .menu-list::-webkit-scrollbar {
+            display: none;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.8rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: var(--glass-bg);
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+            border-color: rgba(139, 92, 246, 0.4);
+        }
+
+        .main-wrapper {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem 3rem 0 3rem;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-width: none;
+        }
+        .main-wrapper::-webkit-scrollbar { display: none; }
+        .section > *:last-child { margin-bottom: 0 !important; }
+
+        /* BUTTONS */
+        .btn {
+            padding: 0.9rem 1.8rem;
+            border-radius: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background: var(--glass-bg);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* PROFILE TABS */
+        .profile-tab-btn {
+            flex: 1;
+            padding: 1.2rem;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .profile-tab-btn.active {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .profile-tab-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-main);
+        }
+
+        .profile-tab-content {
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* FORMS & TABLES */
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            margin-bottom: 1rem;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--info);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        th,
+        td {
+            padding: 1rem;
+            text-align: left;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 1.2rem 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        tbody tr {
+            background: var(--glass-bg);
+            transition: background 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        tbody td:first-child {
+            border-top-left-radius: 8px;
+            border-bottom-left-radius: 8px;
+        }
+
+        tbody td:last-child {
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+
+        /* BADGES */
+        .badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        /* MODALS */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--bg-dark);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            width: 95%;
+            max-width: 600px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* RESPONSIVE */
+        .hamburger {
+            display: none;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 1rem;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(56, 189, 248, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
+            }
+        }
+
+        .activity-pulse {
+            animation: pulse 2s infinite;
+        }
+
+        .pulse-dot {
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        .text-gradient {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* PREMIUM TABLE STYLING */
+        table {
+            border-spacing: 0 12px !important;
+        }
+
+        tbody tr {
+            background: rgba(255, 255, 255, 0.03) !important;
+            border: 1px solid var(--glass-border) !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.06) !important;
+            transform: scale(1.005);
+            transition: all 0.2s ease;
+        }
+
+        td {
+            border: none !important;
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+
+        /* Laptop / Small Desktop: up to 1200px */
+        @media (max-width: 1200px) {
+            .main-wrapper { padding: 2rem 2.5rem; }
+            h1 { font-size: 2.2rem; }
+        }
+
+        /* Tablet Landscape: up to 1024px */
+        @media (max-width: 1024px) {
+            .main-wrapper { padding: 2rem; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.6rem; }
+            h3 { font-size: 1.2rem; }
+        }
+
+        /* Mobile: up to 768px */
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: fixed;
+                top: 1rem;
+                left: 1rem;
+                z-index: 101;
+                background: rgba(15, 23, 42, 0.9);
+                backdrop-filter: blur(10px);
+                border: 1px solid var(--glass-border);
+                border-radius: 10px;
+                width: 45px;
+                height: 45px;
+            }
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .sidebar.open { transform: translateX(0); }
+            .main-wrapper { margin-left: 0; padding: 5.5rem 1.2rem 1.2rem 1.2rem; }
+            .glass-card { padding: 1.2rem; }
+            h1 { font-size: 1.8rem !important; }
+            h2 { font-size: 1.4rem !important; }
+            h3 { font-size: 1.1rem !important; }
+            p, .text-muted { font-size: 0.9rem; }
+            .header-flex { flex-direction: column; align-items: flex-start !important; gap: 1rem; }
+        }
+
+        /* Small Phone: up to 480px */
+        @media (max-width: 480px) {
+            .main-wrapper { padding: 5rem 0.8rem 0.8rem 0.8rem; }
+            .glass-card { padding: 1rem; border-radius: 12px; }
+            h1 { font-size: 1.5rem !important; }
+            h2 { font-size: 1.2rem !important; }
+            h3 { font-size: 1rem !important; }
+            p, .text-muted { font-size: 0.85rem; }
+            .btn { padding: 0.7rem 1.2rem; font-size: 0.9rem; }
+        }
+
+        /* HIDE ALL SCROLLBARS GLOBALLY */
+        * {
+            scrollbar-width: none;
+        }
+        *::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared.css') }}">
+
+</head>
+
+<body class="fade-in">
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">🎓 CMS Admin</div>
+        <nav class="menu-list">
+            <a href="/" class="menu-item"
+                style="border-bottom: 1px solid var(--glass-border); margin-bottom: 1rem;"><span>🏠 Back to Home</span></a>
+            <a onclick="showSection('overview')" class="menu-item active" id="nav-overview"><span>📊 Dashboard Overview</span></a>
+            <a onclick="showSection('students-list')" class="menu-item" id="nav-students"><span>🧑‍🎓 Student Registry</span></a>
+            <a onclick="showSection('teachers-list')" class="menu-item" id="nav-teachers"><span>👨‍🏫 Faculty List</span></a>
+            <a onclick="showSection('courses-list')" class="menu-item" id="nav-courses"><span>📚 Subject Management</span></a>
+            <a onclick="showSection('departments-list')" class="menu-item" id="nav-departments"><span>🏢 Dept Management</span></a>
+            <a onclick="showSection('notices-list')" class="menu-item" id="nav-notices"><span>🔔 Bulletins</span></a>
+            <a onclick="showSection('events-list')" class="menu-item" id="nav-events"><span>📅 Campus Events</span></a>
+            <a onclick="showSection('security-ops')" class="menu-item" id="nav-security"><span>🛡️ Security Ops</span></a>
+            <a onclick="showSection('profile-settings')" class="menu-item" id="nav-profile"><span>👤 Management Profile</span></a>
+            <a href="/support" class="menu-item"><span>🎧 Help & Support</span></a>
+        </nav>
+        <button class="btn btn-outline"
+            style="width: 100%; border-color: var(--danger); color: var(--danger); margin-top: auto; margin-bottom: 30px;"
+            onclick="window.location='/logout'">🚪 Logout</button>
+    </aside>
+
+    <main class="main-wrapper">
+        <!-- Overview Section -->
+        <div id="section-overview" class="section">
+            <header
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h1 class="text-gradient" style="font-size: 2.8rem;">Welcome, Admin </h1>
+                    <p style="color: var(--text-muted); font-size: 1.1rem;">Holistic management of campus operations.
+                    </p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div id="system-pulse" class="glass"
+                        style="padding: 0.5rem 1.2rem; border-radius: 50px; font-size: 0.8rem; display: flex; align-items: center; gap: 10px; border-color: rgba(16, 185, 129, 0.3);">
+                        <span class="pulse-dot"
+                            style="width: 10px; height: 10px; border-radius: 50%; background: var(--success); box-shadow: 0 0 10px var(--success);"></span>
+                        <span style="font-weight: 600; letter-spacing: 0.5px;">SYSTEM OPERATIONAL</span>
+                    </div>
+                    <div class="glass"
+                        style="padding: 0.8rem 1.5rem; border-radius: 50px; border-color: var(--primary); color: var(--primary); font-weight: 500;"
+                        id="current-date"></div>
+                </div>
+            </header>
+
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; margin-bottom: 4rem;">
+                <div class="glass-card"
+                    style="border-left: 4px solid var(--info); position: relative; overflow: hidden;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Registered
+                                Students</p>
+                            <h2 id="students-count" class="text-gradient" style="font-size: 2.2rem;">0</h2>
+                        </div>
+                        <div
+                            style="background: rgba(56, 189, 248, 0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--info); font-size: 1.5rem;">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--success);">
+                        <i class="fas fa-arrow-up"></i> 12% from last month
+                    </div>
+                </div>
+                <div class="glass-card"
+                    style="border-left: 4px solid var(--accent); position: relative; overflow: hidden;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Expert
+                                Faculty</p>
+                            <h2 id="teachers-count" class="text-gradient" style="font-size: 2.2rem;">0</h2>
+                        </div>
+                        <div
+                            style="background: rgba(139, 92, 246, 0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 1.5rem;">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--info);">
+                        <i class="fas fa-check-circle"></i> Fully active registry
+                    </div>
+                </div>
+                <div class="glass-card"
+                    style="border-left: 4px solid var(--success); position: relative; overflow: hidden;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Active
+                                Subjects</p>
+                            <h2 id="courses-count" class="text-gradient" style="font-size: 2.2rem;">0</h2>
+                        </div>
+                        <div
+                            style="background: rgba(16, 185, 129, 0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--success); font-size: 1.5rem;">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--warning);">
+                        <i class="fas fa-sync"></i> Term curriculum updated
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1.5rem; margin-bottom: 3rem;">
+                <button onclick="showAddCourseModal()" class="btn btn-primary" style="background: var(--accent);">
+                    <i class="fas fa-plus"></i> Create Subject
+                </button>
+                <button onclick="showPostNoticeModal()" class="btn btn-outline"
+                    style="border-color: var(--info); color: var(--info);">
+                    <i class="fas fa-bullhorn"></i> Post Bulletin
+                </button>
+                <button onclick="exportSystemReport()" class="btn btn-outline"
+                    style="border-color: var(--success); color: var(--success); margin-left: auto;">
+                    <i class="fas fa-file-invoice"></i> Export System Report
+                </button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-chart-pie text-gradient"></i> Entity Distribution
+                    </h3>
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="overviewChart"></canvas>
+                    </div>
+                </div>
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-chart-bar text-gradient"></i> Departmental Reach
+                    </h3>
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="deptChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="margin-bottom: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h3 style="margin: 0;"><i class="fas fa-bolt text-gradient" style="margin-right:10px;"></i> Recent
+                        System Activity</h3>
+                    <a href="javascript:void(0)" onclick="showSection('security-ops')"
+                        style="color: var(--primary); text-decoration: none; font-size: 0.9rem; font-weight: 600;">View
+                        Detailed Audit Trail <i class="fas fa-arrow-right"
+                            style="font-size: 0.8rem; margin-left: 5px;"></i></a>
+                </div>
+                <div id="activity-feed" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <!-- Activities will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <div id="section-students-list" class="section" style="display:none;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; gap: 2rem; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 300px;">
+                    <h1 class="text-gradient">Student Registry</h1>
+                    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Comprehensive list of all enrolled
+                        students.</p>
+                    <div class="glass"
+                        style="display: flex; align-items: center; padding: 0.5rem 1.2rem; border-radius: 12px; gap: 10px;">
+                        <i class="fas fa-search" style="color: var(--text-muted);"></i>
+                        <input type="text" id="student-search" placeholder="Search by name, ID or email..."
+                            style="border: none; background: transparent; margin-bottom: 0; padding: 0.5rem 0;"
+                            onkeyup="filterTable('student')">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-outline" onclick="exportStudents()"
+                        style="border-color: var(--success); color: var(--success);">
+                        <i class="fas fa-file-csv"></i> Export CSV
+                    </button>
+                </div>
+            </div>
+            <div class="glass-card" style="padding: 1rem;">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student Identity</th>
+                                <th>Gender</th>
+                                <th>Academic Dept</th>
+                                <th>Registry Email</th>
+                                <th>Mobile</th>
+                                <th>Payment Status</th>
+                                <th style="text-align:right;">Control Panel</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-table-body">
+                        </tbody>
+                    </table>
+                </div>
+                <div id="student-pagination" class="pagination-footer"
+                    style="display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 1rem 0.5rem; border-top: 1px solid var(--glass-border); margin-top: 1rem;">
+                    <span style="font-size: 1rem; color: var(--text-muted);">Showing <span
+                            id="student-page-range">0-0</span> of <span id="student-total-count">0</span>
+                        students</span>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-outline" style="padding: 0.5rem 1rem;"
+                            onclick="changePage('student', -1)" id="student-prev-btn"><i
+                                class="fas fa-chevron-left"></i></button>
+                        <button class="btn btn-outline" style="padding: 0.5rem 1rem;" onclick="changePage('student', 1)"
+                            id="student-next-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-teachers-list" class="section" style="display:none;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; gap: 2rem; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 300px;">
+                    <h1 class="text-gradient">Faculty Directory</h1>
+                    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Management of academic facilitators.</p>
+                    <div class="glass"
+                        style="display: flex; align-items: center; padding: 0.5rem 1.2rem; border-radius: 12px; gap: 10px;">
+                        <i class="fas fa-search" style="color: var(--text-muted);"></i>
+                        <input type="text" id="teacher-search" placeholder="Search faculty by name or dept..."
+                            style="border: none; background: transparent; margin-bottom: 0; padding: 0.5rem 0;"
+                            onkeyup="filterTable('teacher')">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="showAddUserModal('teacher')"
+                    style="background: var(--accent);">
+                    <i class="fas fa-plus"></i> Add Faculty
+                </button>
+            </div>
+            <div class="glass-card" style="padding: 1rem;">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Faculty Name</th>
+                                <th>Department</th>
+                                <th>Official Email</th>
+                                <th style="text-align:right;">Management</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teachers-table-body">
+                        </tbody>
+                    </table>
+                </div>
+                <div id="teacher-pagination" class="pagination-footer"
+                    style="display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 1rem 0.5rem; border-top: 1px solid var(--glass-border); margin-top: 1rem;">
+                    <span style="font-size: 1rem; color: var(--text-muted);">Showing <span
+                            id="teacher-page-range">0-0</span> of <span id="teacher-total-count">0</span> faculty</span>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-outline" style="padding: 0.5rem 1rem;"
+                            onclick="changePage('teacher', -1)" id="teacher-prev-btn"><i
+                                class="fas fa-chevron-left"></i></button>
+                        <button class="btn btn-outline" style="padding: 0.5rem 1rem;" onclick="changePage('teacher', 1)"
+                            id="teacher-next-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-notices-list" class="section" style="display:none;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; gap: 2rem; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 300px;">
+                    <h1 class="text-gradient">Institutional Bulletins</h1>
+                    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Manage and broadcast announcements
+                        across the campus.</p>
+                    <div class="glass"
+                        style="display: flex; align-items: center; padding: 0.5rem 1.2rem; border-radius: 12px; gap: 10px;">
+                        <i class="fas fa-search" style="color: var(--text-muted);"></i>
+                        <input type="text" id="notice-search" placeholder="Search bulletins by title or content..."
+                            style="border: none; background: transparent; margin-bottom: 0; padding: 0.5rem 0;"
+                            onkeyup="filterTable('notice')">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="showPostNoticeModal()">
+                    <i class="fas fa-bullhorn"></i> Post New Bulletin
+                </button>
+            </div>
+            <div id="notices-container"
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 1.5rem;"></div>
+        </div>
+
+        <div id="section-courses-list" class="section" style="display:none;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; gap: 2rem; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 300px;">
+                    <h1 class="text-gradient">Academic Subjects</h1>
+                    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Manage curriculum and facilitator
+                        assignments.</p>
+                    <div class="glass"
+                        style="display: flex; align-items: center; padding: 0.5rem 1.2rem; border-radius: 12px; gap: 10px;">
+                        <i class="fas fa-search" style="color: var(--text-muted);"></i>
+                        <input type="text" id="course-search" placeholder="Search by code, title or dept..."
+                            style="border: none; background: transparent; margin-bottom: 0; padding: 0.5rem 0;"
+                            onkeyup="filterTable('course')">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="showAddCourseModal()" style="background: var(--info);">
+                    <i class="fas fa-plus"></i> Create Subject
+                </button>
+            </div>
+            <div class="glass-card" style="padding: 1rem;">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Subject Code</th>
+                                <th>Subject Title</th>
+                                <th>Department</th>
+                                <th>Assigned Faculty</th>
+                                <th style="text-align:right;">Control Panel</th>
+                            </tr>
+                        </thead>
+                        <tbody id="courses-table-body">
+                        </tbody>
+                    </table>
+                </div>
+                <div id="course-pagination" class="pagination-footer"
+                    style="display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 1rem 0.5rem; border-top: 1px solid var(--glass-border); margin-top: 1rem;">
+                    <span style="font-size: 1rem; color: var(--text-muted);">Showing <span
+                            id="course-page-range">0-0</span> of <span id="course-total-count">0</span> subjects</span>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-outline" style="padding: 0.5rem 1rem;" onclick="changePage('course', -1)"
+                            id="course-prev-btn"><i class="fas fa-chevron-left"></i></button>
+                        <button class="btn btn-outline" style="padding: 0.5rem 1rem;" onclick="changePage('course', 1)"
+                            id="course-next-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-events-list" class="section" style="display:none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+                <div>
+                    <h1 class="text-gradient">Campus Events</h1>
+                    <p style="color: var(--text-muted);">Schedule and manage institutional events.</p>
+                </div>
+                <button class="btn btn-primary" onclick="showAddEventModal()" style="background: var(--warning);">
+                    <i class="fas fa-calendar-plus"></i> Schedule Event
+                </button>
+            </div>
+            <div class="glass-card" style="padding: 1rem;">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Event Details</th>
+                                <th>Timeline</th>
+                                <th>Venue</th>
+                                <th style="text-align:right;">Management</th>
+                            </tr>
+                        </thead>
+                        <tbody id="events-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-departments-list" class="section" style="display:none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+                <div>
+                    <h1 class="text-gradient">Academic Departments</h1>
+                    <p style="color: var(--text-muted);">Configure available departments for student registration.</p>
+                </div>
+                <button class="btn btn-primary" onclick="showAddDeptModal()">
+                    <i class="fas fa-plus"></i> Add Department
+                </button>
+            </div>
+            <div class="glass-card" style="padding: 1rem;">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Department Name</th>
+                                <th>Fees Amount</th>
+                                <th>Created At</th>
+                                <th style="text-align:right;">Management</th>
+                            </tr>
+                        </thead>
+                        <tbody id="departments-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-security-ops" class="section" style="display:none;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; gap: 2rem; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 300px;">
+                    <h1 class="text-gradient">Security Operations</h1>
+                    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Authorization audits and administrative
+                        control.</p>
+                    <div class="glass"
+                        style="display: flex; align-items: center; padding: 0.5rem 1.2rem; border-radius: 12px; gap: 10px;">
+                        <i class="fas fa-search" style="color: var(--text-muted);"></i>
+                        <input type="text" id="security-search" placeholder="Filter by user, event or role..."
+                            style="border: none; background: transparent; margin-bottom: 0; padding: 0.5rem 0;"
+                            onkeyup="filterTable('security')">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-outline" onclick="exportAuditLogs()"
+                        style="border-color: var(--success); color: var(--success);">
+                        <i class="fas fa-file-export"></i> Download Protocol Log
+                    </button>
+                    <button class="btn btn-primary" onclick="showAddAdminModal()" style="background: var(--danger);">
+                        <i class="fas fa-user-shield"></i> Authorize Admin
+                    </button>
+                </div>
+            </div>
+
+            <div class="glass-card" style="border-top: 4px solid var(--danger); padding: 1rem;">
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Identity</th>
+                                <th>Event Classification</th>
+                                <th>Protocol Role</th>
+                                <th style="text-align:right;">Access Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auth-history-body"></tbody>
+                    </table>
+                </div>
+                <div id="security-pagination" class="pagination-footer"
+                    style="display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 1rem 0.5rem; border-top: 1px solid var(--glass-border); margin-top: 1rem;">
+                    <span style="font-size: 1rem; color: var(--text-muted);">Showing <span
+                            id="security-page-range">0-0</span> of <span id="security-total-count">0</span> audit
+                        logs</span>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-outline" style="padding: 0.5rem 1rem;"
+                            onclick="changePage('security', -1)" id="security-prev-btn" disabled><i
+                                class="fas fa-chevron-left"></i></button>
+                        <button class="btn btn-outline" style="padding: 0.5rem 1rem;"
+                            onclick="changePage('security', 1)" id="security-next-btn" disabled><i
+                                class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-profile-settings" class="section" style="display:none;">
+            <div style="margin-bottom: 3rem;">
+                <h1 class="text-gradient">Management Profile</h1>
+                <p style="color: var(--text-muted);">Manage your administrative credentials and security protocol.</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 350px 1fr; gap: 2rem; align-items: start;">
+                <div class="glass-card" style="text-align: center; border-top: 4px solid var(--primary);">
+                    <div style="position: relative; width: 180px; height: 180px; margin: 0 auto 2rem;">
+                        <img id="profile-img-display" src="/static/default-avatar.png" alt="Profile Picture"
+                            style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid var(--glass-border); padding: 5px;">
+                        <label for="profile-file"
+                            style="position: absolute; bottom: 5px; right: 5px; background: var(--primary-gradient); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+                            <i class="fas fa-camera"></i>
+                        </label>
+                    </div>
+                    <form id="profile-upload-form" onsubmit="uploadProfilePhoto(event)">
+                        <input type="file" id="profile-file" accept="image/*" style="display: none;"
+                            onchange="this.form.requestSubmit()">
+                        <h3 id="prof-display-name" style="margin-bottom: 0.5rem;">...</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Administrator</p>
+                        <div
+                            style="display: flex; flex-direction: column; gap: 0.5rem; text-align: left; padding: 1rem; background: rgba(255,255,255,0.03); border-radius: 12px;">
+                            <div style="display: flex; align-items: center; gap: 10px; font-size: 0.85rem;">
+                                <i class="fas fa-shield-alt text-gradient"></i> <span>Security Clear: Level 5</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; font-size: 0.85rem;">
+                                <i class="fas fa-clock text-gradient"></i> <span id="last-login-text">Last Access:
+                                    ...</span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Settings Tabs Card -->
+                <div class="glass-card" style="padding: 0; overflow: hidden; border-top: 4px solid var(--info);">
+                    <div
+                        style="display: flex; background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--glass-border);">
+                        <button class="profile-tab-btn active" onclick="switchProfileTab(event, 'personal')">Identity
+                            Protocol</button>
+                        <button class="profile-tab-btn" onclick="switchProfileTab(event, 'security')">Security Key
+                            Management</button>
+                    </div>
+
+                    <div id="profile-personal" class="profile-tab-content" style="padding: 2.5rem;">
+                        <h3 style="margin-bottom: 2rem;"><i class="fas fa-id-card text-gradient"
+                                style="margin-right:10px;"></i> Identity Registry</h3>
+                        <form id="profileForm" onsubmit="updateAdminProfile(event)">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                                <div class="input-group">
+                                    <label>Full Name</label>
+                                    <input type="text" id="prof-fullname" required placeholder="Administrative Name">
+                                </div>
+                                <div class="input-group">
+                                    <label>Registry Email</label>
+                                    <input type="email" id="prof-email" required placeholder="admin@college.edu">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label>Account Username (System Immutable)</label>
+                                <input type="text" id="prof-username" disabled
+                                    style="opacity:0.6; cursor: not-allowed;">
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                                <i class="fas fa-save"></i> Synchronize Identity Changes
+                            </button>
+                        </form>
+                    </div>
+
+                    <div id="profile-security" class="profile-tab-content" style="padding: 2.5rem; display: none;">
+                        <h3 style="margin-bottom: 2rem;"><i class="fas fa-key text-gradient"
+                                style="margin-right:10px;"></i> Security Credential Update</h3>
+                        <form id="passwordForm" onsubmit="changeAdminPassword(event)">
+                            <div class="input-group">
+                                <label>Current Security Key</label>
+                                <input type="password" id="old-pass" required placeholder="••••••••">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                                <div class="input-group">
+                                    <label>New Security Key</label>
+                                    <input type="password" id="new-pass" required placeholder="••••••••">
+                                </div>
+                                <div class="input-group">
+                                    <label>Confirm New Key</label>
+                                    <input type="password" id="confirm-pass" required placeholder="••••••••">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary"
+                                style="width: 100%; margin-top: 1rem; background: var(--danger);">
+                                <i class="fas fa-shield-alt"></i> Authorize Security Key Update
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== MODALS ===== -->
+
+    <!-- Add/Edit User Modal (Students & Teachers) -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle" style="margin-bottom: 1.5rem;">Enroll New Student</h2>
+            <form id="userForm" onsubmit="submitUser(event)">
+                <input type="hidden" id="userRole">
+                <input type="hidden" id="userId">
+                <div class="input-group"><label>Full Name</label>
+                    <input type="text" id="userName" placeholder="Full Registry Name" required>
+                </div>
+                <div class="input-group"><label>Username</label>
+                    <input type="text" id="userUsername" placeholder="Primary Username" required>
+                </div>
+                <div class="input-group"><label>Password <span id="passHint"
+                            style="font-size:0.75rem;color:var(--text-muted);"></span></label>
+                    <input type="password" id="userPassword" placeholder="Initial Security Key">
+                </div>
+                <div class="input-group"><label>Official Email</label>
+                    <input type="email" id="userEmail" placeholder="Official Email Address" required>
+                </div>
+                <div class="input-group"><label>Department</label>
+                    <input type="text" id="userDept" placeholder="e.g. Computer Science / Science">
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1rem;">
+                    <button type="button" class="btn btn-outline" onclick="closeModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="userSubmitBtn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Admin Modal -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 1.5rem; color:var(--danger);">Admin Authorization</h2>
+            <form id="adminForm" onsubmit="submitNewAdmin(event)">
+                <input type="text" id="adm-name" placeholder="Full Name" required>
+                <input type="text" id="adm-user" placeholder="Target Username" required>
+                <input type="email" id="adm-email" placeholder="Registry Email" required>
+                <input type="password" id="adm-pass" placeholder="Authorization Key" required>
+                <div style="border-top:1px solid var(--glass-border); margin:15px 0; padding-top:15px;">
+                    <label style="font-size:0.8rem; color:var(--text-muted);">Security Challenge Question</label>
+                    <input type="text" id="adm-q" placeholder="e.g. Identity code of first mentor?" required>
+                    <input type="text" id="adm-a" placeholder="Security Response (Case Sensitive)" required>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                    <button type="button" class="btn btn-outline" onclick="closeModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="background:var(--danger);">Authorize</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Subject Modal -->
+    <div id="courseModal" class="modal">
+        <div class="modal-content">
+            <h2 id="courseModalTitle" style="margin-bottom: 1.5rem; color:var(--accent);">Create New Subject</h2>
+            <form id="courseForm" onsubmit="submitCourse(event)">
+                <input type="hidden" id="courseId">
+                <div class="input-group"><label>Subject Code</label>
+                    <input type="text" id="courseCode" placeholder="e.g. CS101" required>
+                </div>
+                <div class="input-group"><label>Subject Title</label>
+                    <input type="text" id="courseName" placeholder="Full subject name" required>
+                </div>
+                <div class="input-group"><label>Department</label>
+                    <input type="text" id="courseDept" placeholder="e.g. Computer Science" required>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                    <button type="button" class="btn btn-outline" onclick="closeModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="background:var(--accent);"
+                        id="courseSubmitBtn">Save Subject</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Event Modal -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 1.5rem; color:var(--info);">Schedule New Event</h2>
+            <form id="eventForm" onsubmit="submitEvent(event)">
+                <div class="input-group"><label>Event Title</label>
+                    <input type="text" id="eventTitle" placeholder="e.g. Annual Tech Fest" required>
+                </div>
+                <div class="input-group"><label>Description</label>
+                    <textarea id="eventDesc" placeholder="Event details..."
+                        style="height:100px; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); color: white; border: 1px solid var(--glass-border); width: 100%; box-sizing: border-box;"></textarea>
+                </div>
+                <div class="input-group"><label>Date & Time</label>
+                    <input type="datetime-local" id="eventDate" required>
+                </div>
+                <div class="input-group"><label>Location</label>
+                    <input type="text" id="eventLoc" placeholder="e.g. Main Auditorium" required>
+                </div>
+                <div class="input-group"><label>Event Image URL (Optional)</label>
+                    <input type="text" id="eventImageUrl" placeholder="https://example.com/image.jpg">
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                    <button type="button" class="btn btn-outline" onclick="closeModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="background:var(--info);">Post Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // GLOBAL DATA STATE FOR PAGINATION
+        const tableState = {
+            student: { data: [], filtered: [], page: 1, limit: 5 },
+            teacher: { data: [], filtered: [], page: 1, limit: 5 },
+            course: { data: [], filtered: [], page: 1, limit: 5 },
+            notice: { data: [], filtered: [], page: 1, limit: 5 },
+            security: { data: [], filtered: [], page: 1, limit: 5 }
+        };
+
+        function filterTable(type) {
+            const query = document.getElementById(`${type}-search`).value.toLowerCase();
+            const state = tableState[type];
+
+            state.filtered = state.data.filter(item => {
+                if (type === 'student' || type === 'teacher') {
+                    return item.fullname.toLowerCase().includes(query) ||
+                        item.username.toLowerCase().includes(query) ||
+                        (item.email && item.email.toLowerCase().includes(query)) ||
+                        (item.department && item.department.toLowerCase().includes(query));
+                }
+                if (type === 'course') {
+                    return item.name.toLowerCase().includes(query) ||
+                        item.code.toLowerCase().includes(query) ||
+                        (item.department && item.department.toLowerCase().includes(query));
+                }
+                if (type === 'notice') {
+                    return item.title.toLowerCase().includes(query) ||
+                        item.content.toLowerCase().includes(query);
+                }
+                if (type === 'security') {
+                    return (item.username || '').toLowerCase().includes(query) ||
+                        (item.event_type || '').toLowerCase().includes(query) ||
+                        (item.role || '').toLowerCase().includes(query);
+                }
+                return true;
+            });
+
+            state.page = 1;
+            renderTable(type);
+        }
+
+        function changePage(type, delta) {
+            const state = tableState[type];
+            const maxPage = Math.ceil(state.filtered.length / state.limit) || 1;
+            const newPage = state.page + delta;
+
+            if (newPage >= 1 && newPage <= maxPage) {
+                state.page = newPage;
+                renderTable(type);
+            }
+        }
+
+        function renderTable(type) {
+            const state = tableState[type];
+            const start = (state.page - 1) * state.limit;
+            const end = start + state.limit;
+            const pageData = state.filtered.slice(start, end);
+
+            // Update UI Counters
+            const total = state.filtered.length;
+            const rangeStart = total === 0 ? 0 : start + 1;
+            const rangeEnd = Math.min(end, total);
+
+            const rangeEl = document.getElementById(`${type}-page-range`);
+            const totalEl = document.getElementById(`${type}-total-count`);
+            if (rangeEl) rangeEl.innerText = `${rangeStart}-${rangeEnd}`;
+            if (totalEl) totalEl.innerText = total;
+
+            // Update Nav Buttons
+            const prevBtn = document.getElementById(`${type}-prev-btn`);
+            const nextBtn = document.getElementById(`${type}-next-btn`);
+            if (prevBtn) prevBtn.disabled = state.page === 1;
+            if (nextBtn) nextBtn.disabled = state.page >= Math.ceil(total / state.limit);
+
+            // Call specific renderers
+            if (type === 'student') renderStudentTable(pageData);
+            if (type === 'teacher') renderTeacherTable(pageData);
+            if (type === 'course') renderCourseTable(pageData);
+            if (type === 'notice') renderNoticeCards(pageData);
+            if (type === 'security') renderSecurityTable(pageData);
+        }
+
+        async function exportSystemReport() {
+            showToast('Generating comprehensive report...', 'info');
+            try {
+                const [sRes, tRes, cRes] = await Promise.all([
+                    fetch('/api/admin/students'),
+                    fetch('/api/admin/teachers'),
+                    fetch('/api/admin/courses')
+                ]);
+                const students = await sRes.json();
+                const teachers = await tRes.json();
+                const courses = await cRes.json();
+
+                let csv = "COLLEGE MANAGEMENT SYSTEM - EXECUTIVE REPORT\n";
+                csv += `Generated: ${new Date().toLocaleString()}\n\n`;
+
+                csv += "STUDENT REGISTRY\nName,ID,Department,Email,Status\n";
+                students.forEach(s => csv += `"${s.fullname}","${s.username}","${s.department}","${s.email}","${s.payment_status}"\n`);
+
+                csv += "\nFACULTY DIRECTORY\nName,ID,Department,Email\n";
+                teachers.forEach(t => csv += `"${t.fullname}","${t.username}","${t.department}","${t.email}"\n`);
+
+                csv += "\nACADEMIC SUBJECTS\nCode,Name,Department,Faculty\n";
+                courses.forEach(c => csv += `"${c.code}","${c.name}","${c.department}","${c.teacher_name || 'Unassigned'}"\n`);
+
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `CMS_Executive_Report_${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast('Executive report exported!', 'success');
+            } catch (e) {
+                showToast('Failed to generate report.', 'error');
+            }
+        }
+
+        async function exportStudents() {
+            try {
+                const res = await fetch('/api/admin/students');
+                const data = await res.json();
+                if (!data || !data.length) {
+                    showToast('No students to export.', 'error');
+                    return;
+                }
+
+                const headers = ['Full Name', 'Department', 'Username', 'Email'];
+                const csvRows = [headers.join(',')];
+
+                data.forEach(s => {
+                    const row = [
+                        `"${(s.fullname || '').replace(/"/g, '""')}"`,
+                        `"${(s.department || '').replace(/"/g, '""')}"`,
+                        `"${(s.username || '').replace(/"/g, '""')}"`,
+                        `"${(s.email || '').replace(/"/g, '""')}"`
+                    ];
+                    csvRows.push(row.join(','));
+                });
+
+                const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = 'student_registry.csv';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                showToast('Export successful!', 'success');
+            } catch (e) {
+                console.error("Export failed", e);
+                showToast('Failed to export students.', 'error');
+            }
+        }
+
+        async function exportAuditLogs() {
+            try {
+                const res = await fetch('/api/admin/login-history');
+                const data = await res.json();
+                if (!data || !data.length) {
+                    showToast('No audit logs to export.', 'error');
+                    return;
+                }
+
+                const headers = ['Timestamp', 'Username', 'Event Type', 'Role'];
+                const csvRows = [headers.join(',')];
+
+                data.forEach(log => {
+                    const row = [
+                        `"${new Date(log.created_at).toLocaleString()}"`,
+                        `"${(log.username || '').replace(/"/g, '""')}"`,
+                        `"${(log.event_type || '').replace(/"/g, '""')}"`,
+                        `"${(log.role || '').replace(/"/g, '""')}"`
+                    ];
+                    csvRows.push(row.join(','));
+                });
+
+                const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = `security_audit_${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                showToast('Audit log exported successfully!', 'success');
+            } catch (e) {
+                showToast('Failed to export audit logs.', 'error');
+            }
+        }
+
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById('section-' + id).style.display = 'block';
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            const navId = 'nav-' + id.split('-')[0];
+            const navEl = document.getElementById(navId);
+            if (navEl) navEl.classList.add('active');
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+
+            if (id === 'students-list') loadStudents();
+            if (id === 'teachers-list') loadTeachers();
+            if (id === 'courses-list') loadCourses();
+            if (id === 'notices-list') loadNotices();
+            if (id === 'events-list') loadEvents();
+            if (id === 'security-ops') loadLoginHistory();
+            if (id === 'profile-settings') loadAdminProfile();
+            if (id === 'departments-list') loadDepartments();
+        }
+
+        function closeModals() {
+            document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+        }
+
+        /* =========================================
+           USER MODAL — ADD & EDIT (Student/Teacher)
+           ========================================= */
+        function showAddUserModal(role) {
+            document.getElementById('userId').value = '';
+            document.getElementById('userRole').value = role;
+            document.getElementById('userForm').reset();
+            document.getElementById('modalTitle').innerText = role === 'student' ? 'Enroll New Student' : 'Recruit New Faculty';
+            document.getElementById('userSubmitBtn').innerText = 'Save';
+            document.getElementById('passHint').innerText = '';
+            document.getElementById('userPassword').required = true;
+            document.getElementById('userModal').style.display = 'flex';
+        }
+
+        function editUser(role, id, fullname, username, email, dept) {
+            document.getElementById('userId').value = id;
+            document.getElementById('userRole').value = role;
+            document.getElementById('modalTitle').innerText = role === 'student' ? 'Edit Student' : 'Edit Teacher';
+            document.getElementById('userName').value = fullname;
+            document.getElementById('userUsername').value = username;
+            document.getElementById('userEmail').value = email;
+            document.getElementById('userDept').value = dept || '';
+            document.getElementById('userPassword').value = '';
+            document.getElementById('userPassword').required = false;
+            document.getElementById('passHint').innerText = '(leave blank to keep current password)';
+            document.getElementById('userSubmitBtn').innerText = 'Update';
+            document.getElementById('userModal').style.display = 'flex';
+        }
+
+
+        async function submitUser(e) {
+            e.preventDefault();
+            const role = document.getElementById('userRole').value;
+            const id = document.getElementById('userId').value;
+            const payload = {
+                fullname: document.getElementById('userName').value,
+                username: document.getElementById('userUsername').value,
+                email: document.getElementById('userEmail').value,
+                department: document.getElementById('userDept').value,
+                password: document.getElementById('userPassword').value
+            };
+
+
+            let method = 'POST';
+            let url = `/api/admin/${role}s`;
+            if (id) { method = 'PUT'; url = `/api/admin/${role}s/${id}`; }
+
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                closeModals();
+                loadAdminStats();
+                if (role === 'student') loadStudents(); else loadTeachers();
+                showToast(id ? 'Record updated successfully!' : 'Record added successfully!', 'success');
+            } else {
+                showToast(data.error || 'Operation failed.', 'error');
+            }
+        }
+
+        /* =========================================
+           COURSE MODAL — ADD & EDIT
+           ========================================= */
+        function showAddCourseModal() {
+            document.getElementById('courseId').value = '';
+            document.getElementById('courseForm').reset();
+            document.getElementById('courseModalTitle').innerText = 'Create New Subject';
+            document.getElementById('courseSubmitBtn').innerText = 'Save Subject';
+            document.getElementById('courseModal').style.display = 'flex';
+        }
+
+        function editCourse(id, code, name, dept) {
+            document.getElementById('courseId').value = id;
+            document.getElementById('courseCode').value = code;
+            document.getElementById('courseName').value = name;
+            document.getElementById('courseDept').value = dept || '';
+            document.getElementById('courseModalTitle').innerText = 'Edit Subject';
+            document.getElementById('courseSubmitBtn').innerText = 'Update Subject';
+            document.getElementById('courseModal').style.display = 'flex';
+        }
+
+        async function submitCourse(e) {
+            e.preventDefault();
+            const id = document.getElementById('courseId').value;
+            const payload = {
+                code: document.getElementById('courseCode').value,
+                name: document.getElementById('courseName').value,
+                department: document.getElementById('courseDept').value
+            };
+
+            let method = 'POST';
+            let url = '/api/admin/courses';
+            if (id) { method = 'PUT'; url = `/api/admin/courses/${id}`; }
+
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                closeModals();
+                loadAdminStats();
+                loadCourses();
+                showToast(id ? 'Subject updated!' : 'Subject created!', 'success');
+            } else {
+                showToast('Course operation failed.', 'error');
+            }
+        }
+
+        /* =========================================
+           DELETE
+           ========================================= */
+        async function deleteItem(type, id) {
+            const label = type === 'student' ? 'student' : type === 'teacher' ? 'teacher' : type === 'event' ? 'event' : 'course';
+            if (!confirm(`Permanently delete this ${label}? This cannot be undone.`)) return;
+            const res = await fetch(`/api/admin/${type}s/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                showToast(`${label.charAt(0).toUpperCase() + label.slice(1)} deleted.`, 'success');
+                loadAdminStats();
+                if (type === 'event') loadEvents(); else showSection(type + 's-list');
+            } else {
+                showToast('Delete failed.', 'error');
+            }
+        }
+
+
+
+        /* =========================================
+           ADMIN MODAL
+           ========================================= */
+        function showAddAdminModal() { document.getElementById('adminModal').style.display = 'flex'; }
+
+        async function submitNewAdmin(e) {
+            e.preventDefault();
+            const res = await fetch('/api/admin/create-admin', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    fullname: document.getElementById('adm-name').value,
+                    username: document.getElementById('adm-user').value,
+                    email: document.getElementById('adm-email').value,
+                    password: document.getElementById('adm-pass').value,
+                    question: document.getElementById('adm-q').value,
+                    answer: document.getElementById('adm-a').value
+                })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                showToast('New administrator authorized.', 'success');
+                closeModals();
+                loadAuthHistory();
+                if (e.target) e.target.reset();
+            } else {
+                showToast(data.error || 'Failed to create admin.', 'error');
+            }
+        }
+
+        /* Profile management functions are defined below in the Management Profile section */
+
+        /* Profile management logic is consolidated below */
+
+        /* =========================================
+           INIT & AUTH CHECKS
+           ========================================= */
+        async function loadDepartments() {
+            const res = await fetch('/api/admin/departments');
+            const data = await res.json();
+            const tbody = document.getElementById('departments-table-body');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:3rem;color:var(--text-muted);">No departments configured.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(d => `
+                <tr class="fade-in">
+                    <td><div style="font-weight:600;">${escHtml(d.name)}</div></td>
+                    <td><div style="font-weight:600; color:var(--success);">₹${parseFloat(d.fees || 0).toLocaleString()}</div></td>
+                    <td><div style="font-size:0.9rem; color:var(--text-muted);">${new Date(d.created_at).toLocaleDateString()}</div></td>
+                    <td style="text-align:right;">
+                        <button class="btn btn-outline" style="padding:6px; width:32px; height:32px; color:var(--info); border-color:var(--info); margin-right:5px;" 
+                            onclick="editDepartment(${d.id}, '${escHtml(d.name)}', ${d.fees || 0})" title="Edit Department">
+                            <i class="fas fa-edit" style="font-size:0.8rem;"></i>
+                        </button>
+                        <button class="btn btn-outline" style="padding:6px; width:32px; height:32px; color:var(--danger); border-color:var(--danger);" 
+                            onclick="deleteDepartment(${d.id})" title="Remove Department">
+                            <i class="fas fa-trash-alt" style="font-size:0.8rem;"></i>
+                        </button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        async function showAddDeptModal() {
+            const name = prompt('Enter Department Name (e.g. Computer Science):');
+            if (!name) return;
+            const fees = prompt('Enter Fees Amount (e.g. 50000):', '0');
+            if (fees === null) return;
+
+            const res = await fetch('/api/admin/departments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, fees: parseFloat(fees) || 0 })
+            });
+            if (res.ok) {
+                showToast('Department added.', 'success');
+                loadDepartments();
+            } else {
+                const err = await res.json();
+                showToast(err.error || 'Failed to add.', 'error');
+            }
+        }
+
+        async function editDepartment(id, currentName, currentFees) {
+            const name = prompt('Update Department Name:', currentName);
+            if (!name) return;
+            const fees = prompt('Update Fees Amount:', currentFees);
+            if (fees === null) return;
+
+            const res = await fetch(`/api/admin/departments/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, fees: parseFloat(fees) || 0 })
+            });
+            if (res.ok) {
+                showToast('Department updated successfully.', 'success');
+                loadDepartments();
+            } else {
+                const err = await res.json();
+                showToast(err.error || 'Update failed.', 'error');
+            }
+        }
+
+        async function deleteDepartment(id) {
+            if (!confirm('Are you sure? This will remove it from the registration list.')) return;
+            const res = await fetch(`/api/admin/departments/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                showToast('Department removed.', 'success');
+                loadDepartments();
+            }
+        }
+
+        async function loadStudents() {
+            const res = await fetch('/api/admin/students');
+            const data = await res.json();
+            tableState.student.data = data;
+            tableState.student.filtered = data;
+            renderTable('student');
+        }
+
+        function renderStudentTable(data) {
+            const tbody = document.getElementById('students-table-body');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:3rem;color:var(--text-muted);">No student records found in the registry.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(s => `
+                <tr class="fade-in">
+                    <td>
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div style="width:35px; height:35px; border-radius:50%; background:var(--primary-gradient); display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                                ${s.profile_pic ? `<img src="${s.profile_pic}" style="width:100%; height:100%; object-fit:cover;">` : `<span style="font-weight:bold; font-size:0.8rem; color:white;">${s.fullname.charAt(0)}</span>`}
+                            </div>
+                            <div>
+                                <div style="font-weight:600;">${escHtml(s.fullname)}</div>
+                                <div style="font-size:0.75rem; color:var(--text-muted);">ID: ${escHtml(s.username)}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge" style="background:rgba(255, 255, 255, 0.05); color:var(--text-muted); border:1px solid var(--glass-border); font-size:0.75rem;">
+                            ${escHtml(s.gender || '-')}
+                        </span>
+                    </td>
+                    <td><span class="badge" style="background:rgba(56, 189, 248, 0.1); color:var(--info); border:1px solid rgba(56, 189, 248, 0.2);">${escHtml(s.department || 'General')}</span></td>
+                    <td><div style="font-size:0.9rem;">${escHtml(s.email || '-')}</div></td>
+                    <td><div style="font-size:0.85rem; color:var(--text-muted);"><i class="fas fa-phone-alt" style="margin-right:5px; font-size:0.7rem;"></i> ${escHtml(s.mobile || '-')}</div></td>
+                    <td>
+                        <span class="badge ${s.payment_status === 'paid' ? 'badge-success' : 'badge-danger'}" 
+                              style="font-size: 0.7rem; text-transform: uppercase;">
+                            ${s.payment_status === 'paid' ? 'Paid' : 'Pending'}
+                        </span>
+                    </td>
+                    <td style="text-align:right;">
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button class="btn btn-outline" style="padding:6px; width:32px; height:32px; color:var(--info); border-color:var(--info);" 
+                                onclick="editUser('student',${s.id},'${escJs(s.fullname)}','${escJs(s.username)}','${escJs(s.email || '')}','${escJs(s.department || '')}')" title="Edit Profile">
+                                <i class="fas fa-edit" style="font-size:0.8rem;"></i>
+                            </button>
+                            <button class="btn btn-outline" style="padding:6px; width:32px; height:32px; color:var(--danger); border-color:var(--danger);" 
+                                onclick="deleteItem('student',${s.id})" title="Revoke Access">
+                                <i class="fas fa-trash-alt" style="font-size:0.8rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`).join('');
+        }
+
+        async function loadTeachers() {
+            const res = await fetch('/api/admin/teachers');
+            const data = await res.json();
+            tableState.teacher.data = data;
+            tableState.teacher.filtered = data;
+            renderTable('teacher');
+        }
+
+        function renderTeacherTable(data) {
+            const tbody = document.getElementById('teachers-table-body');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:3rem;color:var(--text-muted);">No faculty members registered.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(t => `
+                <tr class="fade-in">
+                    <td>
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div style="width:35px; height:35px; border-radius:50%; background:var(--primary-gradient); display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:0.8rem;">${t.fullname.charAt(0)}</div>
+                            <div>
+                                <div style="font-weight:600;">Prof. ${escHtml(t.fullname)}</div>
+                                <div style="font-size:0.75rem; color:var(--text-muted);">ID: ${escHtml(t.username)}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge" style="background:rgba(139, 92, 246, 0.1); color:var(--accent); border:1px solid rgba(139, 92, 246, 0.2);">${escHtml(t.department || 'General')}</span></td>
+                    <td><div style="font-size:0.9rem;">${escHtml(t.email || '-')}</div></td>
+                    <td style="text-align:right;">
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button class="btn btn-outline" style="padding:6px; width:32px; height:32px; color:var(--info); border-color:var(--info);" 
+                                onclick="editUser('teacher',${t.id},'${escJs(t.fullname)}','${escJs(t.username)}','${escJs(t.email || '')}','${escJs(t.department || '')}')" title="Edit Profile">
+                                <i class="fas fa-edit" style="font-size:0.8rem;"></i>
+                            </button>
+                            <button class="btn btn-outline" style="padding:6px; width:32px; height:32px; color:var(--danger); border-color:var(--danger);" 
+                                onclick="deleteItem('teacher',${t.id})" title="Revoke Access">
+                                <i class="fas fa-trash-alt" style="font-size:0.8rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`).join('');
+        }
+
+        async function loadCourses() {
+            const [cRes, tRes] = await Promise.all([fetch('/api/admin/courses'), fetch('/api/admin/teachers')]);
+            const courses = await cRes.json();
+            const teachers = await tRes.json();
+            window._cachedTeachers = teachers; // Cache for renderer
+            tableState.course.data = courses;
+            tableState.course.filtered = courses;
+            renderTable('course');
+        }
+
+        function renderCourseTable(data) {
+            const teachers = window._cachedTeachers || [];
+            const tbody = document.getElementById('courses-table-body');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:3rem;color:var(--text-muted);">No subject modules defined.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(c => `
+                <tr class="fade-in">
+                    <td><code style="background:rgba(0,0,0,0.3); padding:4px 8px; border-radius:6px; color:var(--info); border:1px solid var(--glass-border);">${escHtml(c.code)}</code></td>
+                    <td><div style="font-weight:600;">${escHtml(c.name)}</div></td>
+                    <td><span class="badge" style="background:rgba(139, 92, 246, 0.1); color:var(--accent); border:1px solid rgba(139, 92, 246, 0.2); font-size:0.75rem;">${escHtml(c.department || 'General')}</span></td>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <i class="fas fa-user-tie" style="color:var(--text-muted); font-size:0.8rem;"></i>
+                            <select onchange="assignTeacher(${c.id}, this.value)" style="padding:6px 10px; border-radius:8px; font-size:0.8rem; background:rgba(255,255,255,0.05); color:white; border:1px solid var(--glass-border); width:auto; margin-bottom:0;">
+                                <option value="">-- Unassigned --</option>
+                                ${teachers.map(t => `<option value="${t.id}" ${c.teacher_id == t.id ? 'selected' : ''}>Prof. ${escHtml(t.fullname)}</option>`).join('')}
+                            </select>
+                        </div>
+                    </td>
+                    <td style="text-align:right;">
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button class="btn btn-outline" style="padding:6px; width:32px; height:32px; color:var(--info); border-color:var(--info);" 
+                                onclick="editCourse(${c.id},'${escJs(c.code)}','${escJs(c.name)}','${escJs(c.department || '')}')" title="Edit Course">
+                                <i class="fas fa-edit" style="font-size:0.8rem;"></i>
+                            </button>
+                            <button class="btn btn-outline" style="padding:6px; width:32px; height:32px; color:var(--danger); border-color:var(--danger);" 
+                                onclick="deleteItem('course',${c.id})" title="Remove Subject">
+                                <i class="fas fa-trash-alt" style="font-size:0.8rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`).join('');
+        }
+
+        async function loadNotices() {
+            const res = await fetch('/api/notices');
+            const data = await res.json();
+            tableState.notice.data = data;
+            tableState.notice.filtered = data;
+            renderTable('notice');
+        }
+
+        function renderNoticeCards(data) {
+            const container = document.getElementById('notices-container');
+            if (!data.length) {
+                container.innerHTML = '<div class="glass-card" style="text-align:center; padding:3rem; color:var(--text-muted);"><i class="fas fa-bullhorn" style="font-size:2rem; margin-bottom:1rem; opacity:0.3;"></i><p>No active bulletins in the registry.</p></div>';
+                return;
+            }
+            container.innerHTML = data.map(n => `
+                <div class="glass-card fade-in" style="padding:1.5rem; border-left: 4px solid ${n.role === 'all' ? 'var(--success)' : 'var(--info)'}; transition: transform 0.3s ease;">
+                    <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:1rem;">
+                        <span class="badge" style="background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); color:var(--text-main); font-size:0.7rem; text-transform:uppercase; letter-spacing:1px;">
+                            <i class="fas fa-users" style="margin-right:5px;"></i> ${n.role}
+                        </span>
+                        <div style="display:flex; align-items:center; gap:8px; color:var(--text-muted); font-size:0.75rem;">
+                            <i class="far fa-clock"></i>
+                            ${new Date(n.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                        </div>
+                    </div>
+                    <h3 style="margin-bottom:0.8rem; font-size:1.1rem; color:var(--text-main);">${escHtml(n.title)}</h3>
+                    <p style="font-size:0.9rem; color:var(--text-muted); line-height:1.6;">${escHtml(n.content)}</p>
+                    <div style="margin-top:1.5rem; padding-top:1rem; border-top:1px solid var(--glass-border); display:flex; justify-content:space-between; align-items:center;">
+                        <div style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--text-muted);">
+                            <div style="width:24px; height:24px; border-radius:50%; background:var(--primary-gradient); display:flex; align-items:center; justify-content:center; color:white; font-size:0.6rem;">${n.created_by.charAt(0)}</div>
+                            <span>Issued by ${escHtml(n.created_by)}</span>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn btn-outline" style="padding:4px 10px; font-size:0.7rem; border-color:var(--glass-border);" onclick="this.closest('.glass-card').style.opacity='0.5'">
+                                <i class="fas fa-check"></i> Acknowledge
+                            </button>
+                            <button class="btn btn-outline" style="padding:4px 10px; font-size:0.7rem; border-color:var(--danger); color:var(--danger);" onclick="deleteNotice(${n.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>`).join('');
+
+            // Handle pagination for bulletins (which is a card layout)
+            const state = tableState.notice;
+            const total = state.filtered.length;
+            const maxPage = Math.ceil(total / state.limit) || 1;
+
+            let footer = document.getElementById('notice-pagination');
+            if (!footer) {
+                footer = document.createElement('div');
+                footer.id = 'notice-pagination';
+                footer.className = 'pagination-footer';
+                footer.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 1rem 0.5rem; border-top: 1px solid var(--glass-border); margin-top: 2rem; grid-column: 1 / -1;';
+                container.after(footer);
+            }
+
+            const start = (state.page - 1) * state.limit;
+            const end = Math.min(start + state.limit, total);
+            const rangeStart = total === 0 ? 0 : start + 1;
+
+            footer.innerHTML = `
+                <span style="font-size: 0.9rem; color: var(--text-muted);">Showing <span id="notice-page-range">${rangeStart}-${end}</span> of <span id="notice-total-count">${total}</span> bulletins</span>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-outline" style="padding: 0.5rem 1rem;" onclick="changePage('notice', -1)" ${state.page === 1 ? 'disabled' : ''} id="notice-prev-btn"><i class="fas fa-chevron-left"></i></button>
+                    <button class="btn btn-outline" style="padding: 0.5rem 1rem;" onclick="changePage('notice', 1)" ${state.page >= maxPage ? 'disabled' : ''} id="notice-next-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            `;
+        }
+
+        async function deleteNotice(id) {
+            if (!confirm('Are you sure you want to remove this bulletin from the registry?')) return;
+            try {
+                const res = await fetch(`/api/admin/notices/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    showToast('Bulletin removed successfully.', 'success');
+                    loadNotices();
+                } else {
+                    showToast('Failed to remove bulletin.', 'error');
+                }
+            } catch (e) {
+                showToast('Network error while deleting bulletin.', 'error');
+            }
+        }
+
+        async function showPostNoticeModal() {
+            const title = prompt('Broadcast Title:');
+            if (!title) return;
+            const content = prompt('Message Content:');
+            const role = prompt('Target Audience (all / student / teacher):', 'all');
+            await fetch('/api/notices', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, content, role })
+            });
+            loadNotices();
+        }
+
+        async function assignTeacher(cId, tId) {
+            await fetch('/api/admin/assign-teacher', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ course_id: cId, teacher_id: tId })
+            });
+            showToast('Teacher assigned.', 'success');
+        }
+
+        /* =========================================
+           EVENTS MANAGEMENT
+           ========================================= */
+        function showAddEventModal() {
+            document.getElementById('eventForm').reset();
+            document.getElementById('eventModal').style.display = 'flex';
+        }
+
+        async function submitEvent(e) {
+            e.preventDefault();
+            const payload = {
+                title: document.getElementById('eventTitle').value,
+                description: document.getElementById('eventDesc').value,
+                event_date: document.getElementById('eventDate').value,
+                location: document.getElementById('eventLoc').value,
+                image_url: document.getElementById('eventImageUrl').value
+            };
+            const res = await fetch('/api/admin/events', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) { closeModals(); loadEvents(); showToast('Campus event scheduled!', 'success'); }
+            else { showToast('Failed to post event.', 'error'); }
+        }
+
+        async function loadEvents() {
+            const res = await fetch('/api/events');
+            const data = await res.json();
+            const tbody = document.getElementById('events-table-body');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:3rem;color:var(--text-muted);">No campus events scheduled.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(ev => `
+                <tr class="fade-in">
+                    <td>
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div style="width:40px; height:40px; border-radius:10px; background:var(--glass-bg); display:flex; align-items:center; justify-content:center; color:var(--warning);">
+                                <i class="fas fa-calendar-star"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight:600;">${escHtml(ev.title)}</div>
+                                <div style="font-size:0.75rem; color:var(--text-muted);">${escHtml(ev.description || 'No description provided')}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display:flex; flex-direction:column;">
+                            <span style="font-size:0.9rem; font-weight:500;">${new Date(ev.event_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                            <span style="font-size:0.75rem; color:var(--text-muted);">${new Date(ev.event_date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
+                    </td>
+                    <td><div style="font-size:0.9rem;"><i class="fas fa-map-marker-alt" style="margin-right:6px; color:var(--danger);"></i> ${escHtml(ev.location)}</div></td>
+                    <td style="text-align:right;">
+                        <button class="btn btn-outline" style="padding:6px; width:32px; height:32px; color:var(--danger); border-color:var(--danger);" 
+                            onclick="deleteItem('event',${ev.id})" title="Cancel Event">
+                            <i class="fas fa-calendar-times" style="font-size:0.8rem;"></i>
+                        </button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        async function loadLoginHistory() {
+            const res = await fetch('/api/admin/login-history');
+            const data = await res.json();
+
+            // Update DB Status while we are at it
+            const dot = document.getElementById('status-dot');
+            if (res.ok && dot) dot.style.background = 'var(--success)';
+
+            tableState.security.data = data;
+            tableState.security.filtered = data;
+            renderTable('security');
+        }
+
+        function renderSecurityTable(data) {
+            const tbody = document.getElementById('auth-history-body');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:3rem;color:var(--text-muted);">No security events detected in the registry.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(log => `
+                <tr class="fade-in">
+                    <td style="padding: 0.6rem 1rem;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <div style="width:24px; height:24px; border-radius:50%; background:var(--primary-gradient); display:flex; align-items:center; justify-content:center; color:white; font-size:0.65rem; font-weight:700;">${(log.username || 'U').charAt(0).toUpperCase()}</div>
+                            <div style="font-weight:600;">${escHtml(log.username)}</div>
+                        </div>
+                    </td>
+                    <td style="padding: 0.6rem 1rem;"><span style="color:var(--text-main);"><i class="fas fa-shield-alt" style="margin-right:6px; opacity:0.5; font-size:0.75rem;"></i> ${escHtml(log.event_type)}</span></td>
+                    <td style="padding: 0.6rem 1rem;"><span class="badge" style="padding: 0.2rem 0.6rem; font-size: 0.65rem; background:${log.role === 'admin' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(59, 130, 246, 0.1)'}; color:${log.role === 'admin' ? 'var(--danger)' : 'var(--info)'}; border:1px solid ${log.role === 'admin' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(59, 130, 246, 0.2)'};">${(log.role || 'GUEST').toUpperCase()}</span></td>
+                    <td style="text-align:right; padding: 0.6rem 1rem; font-family:monospace; font-size:0.8rem; color:var(--text-muted);">${new Date(log.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</td>
+                </tr>`).join('');
+        }
+
+        async function loadActivities() {
+            const res = await fetch('/api/admin/activities');
+            const data = await res.json();
+            const feed = document.getElementById('activity-feed');
+            if (!data.length) { feed.innerHTML = '<p style="color:var(--text-muted); font-size:0.9rem;">No new activity logs.</p>'; return; }
+
+            feed.innerHTML = data.map(act => `
+                <div id="activity-${act.id}" class="activity-item unseen" data-id="${act.id}" 
+                    style="padding: 1.2rem; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.02); border-radius: 12px; display:flex; justify-content:space-between; align-items:center; transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; margin-bottom: 1rem;">
+                    <div style="display:flex;align-items:center;gap:15px;">
+                        <div class="activity-pulse" style="width:10px;height:10px;border-radius:50%;background:var(--info);"></div>
+                        <div>
+                            <div style="font-size:0.95rem; margin-bottom: 4px;"><strong>${escHtml(act.type)}</strong>: <span style="color: var(--text-main);">${escHtml(act.fullname)}</span></div>
+                            <div style="font-size:0.8rem;color:var(--text-muted); display:flex; align-items:center; gap:5px;">
+                                <i class="far fa-clock"></i> ${new Date(act.created_at).toLocaleString()}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="badge ${act.type.includes('student') ? 'badge-success' : 'badge-info'}" style="font-size:0.8rem; padding: 0.5rem 1rem; font-weight: 600;">${act.type.toUpperCase()}</div>
+                    <div class="view-progress" style="position:absolute; bottom:0; left:0; height:3px; background:var(--info); width:0%; transition: width 3s linear;"></div>
+                </div>`).join('');
+
+            // Intersection Observer for auto-dismissal
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    const id = entry.target.dataset.id;
+                    const progress = entry.target.querySelector('.view-progress');
+
+                    if (entry.isIntersecting) {
+                        if (progress) progress.style.width = '100%';
+                        entry.target._timer = setTimeout(() => markActivitySeen(id), 3000);
+                    } else {
+                        if (progress) {
+                            progress.style.transition = 'none';
+                            progress.style.width = '0%';
+                            setTimeout(() => progress.style.transition = 'width 3s linear', 10);
+                        }
+                        clearTimeout(entry.target._timer);
+                    }
+                });
+            }, { threshold: 0.8 });
+
+            document.querySelectorAll('.activity-item.unseen').forEach(item => observer.observe(item));
+        }
+
+        async function markActivitySeen(id) {
+            const el = document.getElementById(`activity-${id}`);
+            if (el) {
+                el.style.opacity = '0';
+                el.style.transform = 'translateX(50px)';
+                el.style.maxHeight = '0';
+                el.style.padding = '0';
+                el.style.marginBottom = '0';
+            }
+
+            try {
+                const res = await fetch(`/api/admin/activities/mark-seen/${id}`, { method: 'POST' });
+                if (res.ok) {
+                    setTimeout(() => {
+                        const parent = el ? el.parentElement : null;
+                        if (el) el.remove();
+                        if (parent && !parent.children.length) {
+                            parent.innerHTML = '<p style="color:var(--text-muted); font-size:0.9rem;">No new activity logs.</p>';
+                        }
+                        loadAdminStats();
+                    }, 600);
+                }
+            } catch (e) { }
+        }
+
+        let chartInstance = null;
+        let deptChartInstance = null;
+        async function loadAdminStats() {
+            const res = await fetch('/api/admin/stats');
+            const data = await res.json();
+            if (data.error) return;
+            document.getElementById('students-count').innerText = data.students;
+            document.getElementById('teachers-count').innerText = data.teachers;
+            document.getElementById('courses-count').innerText = data.courses;
+
+            const ctx = document.getElementById('overviewChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Students', 'Faculty', 'Subjects'],
+                    datasets: [{
+                        data: [data.students, data.teachers, data.courses],
+                        backgroundColor: [
+                            'rgba(56, 189, 248, 0.6)', // Info (Students)
+                            'rgba(139, 92, 246, 0.6)', // Accent (Teachers)
+                            'rgba(16, 185, 129, 0.6)'  // Success (Courses)
+                        ],
+                        borderColor: [
+                            'rgba(56, 189, 248, 1)',
+                            'rgba(139, 92, 246, 1)',
+                            'rgba(16, 185, 129, 1)'
+                        ],
+                        borderWidth: 2,
+                        hoverOffset: 15,
+                        spacing: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#94a3b8',
+                                padding: 20,
+                                font: { size: 12, weight: '600' },
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        }
+                    },
+                    animation: { animateScale: true, animateRotate: true, duration: 2000, easing: 'easeOutQuart' }
+                }
+            });
+
+            // Load Dept Distribution
+            try {
+                const sRes = await fetch('/api/admin/students');
+                const students = await sRes.json();
+                const depts = {};
+                students.forEach(s => {
+                    const d = s.department || 'General';
+                    depts[d] = (depts[d] || 0) + 1;
+                });
+
+                const dCtx = document.getElementById('deptChart').getContext('2d');
+                if (deptChartInstance) deptChartInstance.destroy();
+                deptChartInstance = new Chart(dCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(depts),
+                        datasets: [{
+                            label: 'Students per Dept',
+                            data: Object.values(depts),
+                            backgroundColor: 'rgba(56, 189, 248, 0.5)',
+                            borderColor: 'var(--info)',
+                            borderWidth: 1,
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+                            x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            } catch (e) { }
+        }
+
+        // ============================================================
+        // MANAGEMENT PROFILE
+        // ============================================================
+        function switchProfileTab(event, tab) {
+            document.querySelectorAll('.profile-tab-content').forEach(c => c.style.display = 'none');
+            document.querySelectorAll('.profile-tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('profile-' + tab).style.display = 'block';
+            if (event) event.target.classList.add('active');
+        }
+
+        async function loadAdminProfile() {
+            try {
+                const res = await fetch('/api/admin/profile');
+                const data = await res.json();
+                if (data.error) return;
+
+                document.getElementById('prof-fullname').value = data.fullname || '';
+                document.getElementById('prof-email').value = data.email || '';
+                document.getElementById('prof-username').value = data.username || '';
+                document.getElementById('prof-display-name').innerText = data.fullname || data.username;
+
+                if (data.profile_pic) {
+                    document.getElementById('profile-img-display').src = data.profile_pic;
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function updateAdminProfile(e) {
+            e.preventDefault();
+            const res = await fetch('/api/admin/profile', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    fullname: document.getElementById('prof-fullname').value,
+                    email: document.getElementById('prof-email').value
+                })
+            });
+            if (res.ok) {
+                showToast('Identity registry updated successfully.', 'success');
+                loadAdminProfile();
+            } else {
+                showToast('Failed to update administrative profile.', 'error');
+            }
+        }
+
+        async function changeAdminPassword(e) {
+            e.preventDefault();
+            const newP = document.getElementById('new-pass').value;
+            const confP = document.getElementById('confirm-pass').value;
+            if (newP !== confP) return showToast('Security keys do not match.', 'error');
+
+            const res = await fetch('/api/admin/change-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    old_password: document.getElementById('old-pass').value,
+                    new_password: newP
+                })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                showToast('Security credentials updated.', 'success');
+                e.target.reset();
+            } else {
+                showToast(data.error || 'Authorization failed.', 'error');
+            }
+        }
+
+        async function uploadProfilePhoto(e) {
+            const file = document.getElementById('profile-file').files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await fetch('/api/profile/upload-photo', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    document.getElementById('profile-img-display').src = data.profile_pic;
+                    showToast('Profile protocol photo updated.', 'success');
+                } else {
+                    showToast(data.error || 'Upload failed.', 'error');
+                }
+            } catch (e) {
+                showToast('Network error during upload.', 'error');
+            }
+        }
+
+        /* =========================================
+           HELPERS
+           ========================================= */
+        function escHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function escJs(str) {
+            if (!str) return '';
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+        function showToast(msg, type) {
+            let t = document.getElementById('admin-toast');
+            if (!t) {
+                t = document.createElement('div');
+                t.id = 'admin-toast';
+                t.style.cssText = 'position:fixed;bottom:2rem;right:2rem;padding:1rem 1.5rem;border-radius:12px;color:white;font-weight:500;z-index:9999;transition:opacity 0.4s;';
+                document.body.appendChild(t);
+            }
+            t.style.background = type === 'success' ? 'var(--success)' : 'var(--danger)';
+            t.innerText = msg;
+            t.style.opacity = '1';
+            clearTimeout(t._timer);
+            t._timer = setTimeout(() => t.style.opacity = '0', 3000);
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const res = await fetch('/api/me');
+            const user = await res.json();
+            if (!user.logged_in || user.role !== 'admin') {
+                window.location.href = '/admin-login';
+                return;
+            }
+            if (user.profile_pic) {
+                const img = document.getElementById('profile-img-display');
+                if (img) img.src = user.profile_pic;
+            }
+
+            // Populate profile fields
+            const profName = document.getElementById('prof-display-name');
+            if (profName) profName.innerText = user.fullname || user.username;
+
+            const lastLogin = document.getElementById('last-login-text');
+            if (lastLogin) lastLogin.innerText = `Last Access: ${new Date().toLocaleDateString()}`;
+
+            document.getElementById('current-date').innerText = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+            loadAdminStats();
+            loadActivities();
+        });
+    </script>
+</body>
+
+</html>

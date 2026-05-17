@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Sign Up — College BES </title>
+    <meta name="description" content="Select your role to login or sign up to the College Management ERP System.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0b0f1e;
+            --glass: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --admin-primary: #6366f1;
+            --teacher-primary: #8b5cf6;
+            --student-primary: #3b82f6;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* ── Animated background orbs ── */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            pointer-events: none;
+            z-index: 0;
+            animation: float 10s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: rgba(99, 102, 241, 0.18);
+            top: -150px;
+            left: -150px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: rgba(59, 130, 246, 0.14);
+            bottom: -100px;
+            right: -100px;
+            animation-delay: -4s;
+        }
+
+        .orb-3 {
+            width: 280px;
+            height: 280px;
+            background: rgba(139, 92, 246, 0.16);
+            top: 40%;
+            left: 55%;
+            animation-delay: -7s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+
+            50% {
+                transform: translateY(-28px) scale(1.04);
+            }
+        }
+
+        /* ── Navbar ── */
+        .navbar {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 48px;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+        }
+
+        .navbar-brand {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-link {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover {
+            color: var(--text);
+        }
+
+        .btn-home {
+            padding: 8px 18px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text);
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-home:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ── Hero ── */
+        .hero {
+            text-align: center;
+            padding: 60px 20px 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, #6366f1, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        /* ── Cards grid ── */
+        .cards {
+            display: flex;
+            gap: 28px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 10px 40px 60px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .role-card {
+            width: 300px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 36px 28px 28px;
+            text-align: center;
+            backdrop-filter: blur(16px);
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.32, 1) both;
+        }
+
+        .role-card:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .role-card:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .role-card:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .role-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .role-card.admin:hover {
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.35);
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+
+        .role-card.teacher:hover {
+            box-shadow: 0 20px 60px rgba(139, 92, 246, 0.35);
+            border-color: rgba(139, 92, 246, 0.4);
+        }
+
+        .role-card.student:hover {
+            box-shadow: 0 20px 60px rgba(59, 130, 246, 0.35);
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+
+        .role-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 18px;
+        }
+
+        .admin .role-icon {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            box-shadow: 0 8px 28px rgba(99, 102, 241, 0.4);
+        }
+
+        .teacher .role-icon {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            box-shadow: 0 8px 28px rgba(139, 92, 246, 0.4);
+        }
+
+        .student .role-icon {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            box-shadow: 0 8px 28px rgba(59, 130, 246, 0.4);
+        }
+
+        .role-card h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .role-card p {
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        /* ── Buttons inside card ── */
+        .card-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-login,
+        .btn-signup {
+            flex: 1;
+            padding: 11px 0;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.22s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .admin .btn-login {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+        }
+
+        .teacher .btn-login {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+        }
+
+        .student .btn-login {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+        }
+
+        .admin .btn-login:hover {
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.55);
+            transform: translateY(-2px);
+        }
+
+        .teacher .btn-login:hover {
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.55);
+            transform: translateY(-2px);
+        }
+
+        .student .btn-login:hover {
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.55);
+            transform: translateY(-2px);
+        }
+
+        .btn-signup {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+
+        .admin .btn-signup:hover {
+            border-color: #6366f1;
+            color: #818cf8;
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .teacher .btn-signup:hover {
+            border-color: #8b5cf6;
+            color: #a78bfa;
+            background: rgba(139, 92, 246, 0.08);
+        }
+
+        .student .btn-signup:hover {
+            border-color: #3b82f6;
+            color: #60a5fa;
+            background: rgba(59, 130, 246, 0.08);
+        }
+
+        /* ── Divider between login options ── */
+        .separator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--muted);
+            font-size: 0.72rem;
+            margin: 18px 0 6px;
+        }
+
+        .separator::before,
+        .separator::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* ── Footer ── */
+        .footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+            position: relative;
+            z-index: 1;
+        }
+
+        @media (max-width: 700px) {
+            .navbar {
+                padding: 16px 20px;
+            }
+
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .cards {
+                padding: 10px 16px 40px;
+            }
+
+            .role-card {
+                width: 100%;
+                max-width: 360px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <a href="/" class="navbar-brand">🎓 College BES </a>
+        <div class="navbar-right">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/courses" class="nav-link">Courses</a>
+            <a href="/placements" class="nav-link">Placements</a>
+            <a href="/admissions" class="nav-link">Admissions</a>
+            <a href="/support" class="nav-link">Support</a>
+            <a href="/" class="btn-home">← Back to Portal</a>
+        </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+        <h1>Welcome to <span>College BES</span></h1>
+        <p>Select your role to login or create a new account</p>
+    </div>
+
+    <!-- Role Cards -->
+    <div class="cards">
+
+        <!-- Admin -->
+        <div class="role-card admin">
+            <div class="role-icon">🛡️</div>
+            <h2>Admin</h2>
+            <p>Manage students, teachers, courses, notices and the full system.</p>
+            <div class="card-btns">
+                <a href="/admin-login" class="btn-login">Login</a>
+                <a href="/admin-signup" class="btn-signup">Sign Up</a>
+            </div>
+
+        </div>
+
+        <!-- Teacher -->
+        <div class="role-card teacher">
+            <div class="role-icon">👨‍🏫</div>
+            <h2>Teacher</h2>
+            <p>Upload materials, manage your courses and track student progress.<br><small
+                    style="color:var(--muted);font-size:0.78rem;">Account created by Admin.</small></p>
+            <div class="card-btns">
+                <a href="/teacher-login" class="btn-login" style="flex:1;">Login</a>
+            </div>
+        </div>
+
+        <!-- Student -->
+        <div class="role-card student">
+            <div class="role-icon">🎓</div>
+            <h2>Student</h2>
+            <p>View your courses, attendance, grades and study materials.<br><small
+                    style="color:var(--muted);font-size:0.78rem;">Account created by Admin.</small></p>
+            <div class="card-btns">
+                <a href="/student-login" class="btn-login" style="flex:1;">Login</a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">© 2026 College ERP System · All rights reserved</div>
+
+    <script>
+        // If user is already logged in, redirect to their dashboard
+        (async () => {
+            try {
+                const res = await fetch('/api/me');
+                const data = await res.json();
+                if (data.logged_in) {
+                    window.location.href = '/' + data.role + '-dashboard';
+                }
+            } catch (e) { /* server not reachable – stay on page */ }
+        })();
+    </script>
+
+</body>
+
+</html>

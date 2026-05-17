@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Academic Courses | College ERP</title>
+
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --bg: #0b0f1e;
+      --glass: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f1f5f9;
+    }
+
+
+    body {
+      font-family: 'Inter',
+        sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+    }
+
+    nav {
+      padding: 20px 80px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.3);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 60px auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 40px;
+      text-align: center;
+      background: linear-gradient(to right, #fff, var(--primary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+    }
+
+    .course-card {
+      padding: 30px;
+      transition: transform 0.3s;
+    }
+
+    .course-card:hover {
+      transform: translateY(-10px);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .course-card h3 {
+      color: var(--primary);
+      margin-top: 0;
+    }
+
+    .course-card p {
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    .btn-back {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+  <nav
+    style="padding: 20px 8%; display: flex; justify-content: space-between; align-items: center; background: rgba(0, 0, 0, 0.4); border-bottom: 1px solid var(--border); backdrop-filter: blur(10px); position: fixed; width: 100%; top: 0; left: 0; z-index: 1000; box-sizing: border-box;">
+    <a href="/"
+      style="color: #fff; text-decoration: none; font-weight: 700; font-size: 1.5rem; display: flex; align-items: center; gap: 10px;">🎓
+      College ERP</a>
+    <div style="display: flex; gap: 30px; align-items: center; flex-wrap: wrap;">
+      <a href="/" style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;"
+        onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Home</a>
+      <a href="/courses" style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;"
+        onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Courses</a>
+      <a href="/placements" style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;"
+        onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Placements</a>
+      <a href="/admissions" style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;"
+        onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Admissions</a>
+      <a href="/events" style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;"
+        onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Events</a>
+      <a href="/support" style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;"
+        onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Support</a>
+    </div>
+  </nav>
+  <div style="height: 100px;"></div>
+  <div class="container">
+    <h1>Our Academi Departments</h1>
+    <div class="grid">
+      <div class="course-card glass">
+        <h3>💻 Computer Science</h3>
+        <p>Advanced studies in AI, Machine Learning, and Software Engineering. Accredited by global tech standards.</p>
+      </div>
+      <div class="course-card glass">
+        <h3>🏗️ Civil Engineering </h3>
+        <p>Focusing on sustainable infrastructure and modern urban planning using state-of-the-art simulation tools.</p>
+      </div>
+      <div class="course-card glass">
+        <h3>⚡ Electrical & Electronics</h3>
+        <p>Research-driven curriculum covering microelectronics, power systems, and loT integration.</p>
+      </div>
+      <div class="course-card glass">
+        <h3>📊 Business Management</h3>
+        <p>Preparing future leaders with expertise in finance, marketing, and organizational psychology.</p>
+      </div>
+    </div>
+    <div style="text-align: center; margin-top: 60px;">
+      <a href="/" class="btn-back">← Back to Portal</a>
+    </div>
+  </div>
+</body>
+
+</html>

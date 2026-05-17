@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College BES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #f26b5b;
+            /* Salmon/Coral red from photo */
+            --primary-hover: #e05a4a;
+            --chart-teal: #0bd1d1;
+            --bg-overlay: rgba(0, 0, 0, 0.6);
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --text-white: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            color: var(--text-white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background: transparent;
+        }
+
+        /* BACKGROUND SLIDESHOW */
+        .bg-slideshow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            transition: background-image 1.5s ease-in-out;
+        }
+
+        .bg-slideshow::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-overlay);
+        }
+
+        /* NAVBAR */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 6%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-white);
+            font-weight: 500;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .login-btn {
+            background: var(--primary);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-white);
+        }
+
+        /* USER PILL + LOGOUT */
+        .user-nav-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-pill {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 6px 16px 6px 8px;
+            backdrop-filter: blur(10px);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 6px #22c55e;
+            animation: pulse-nav 1.5s infinite;
+            display: inline-block;
+        }
+
+        @keyframes pulse-nav {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.4);
+            }
+        }
+
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            padding: 8px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            cursor: pointer;
+            transition: 0.3s;
+            display: none;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: rgba(239, 68, 68, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* MAIN CONTAINER */
+        .main-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 6%;
+            flex-grow: 1;
+            margin-top: 80px;
+            gap: 40px;
+        }
+
+        /* HERO SECTION */
+        .hero-section {
+            max-width: 600px;
+        }
+
+        .hero-section h1 {
+            font-size: 72px;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .hero-section p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            max-width: 500px;
+        }
+
+        .view-events-btn {
+            background: linear-gradient(135deg, var(--primary), #ff8a7d);
+            color: white;
+            padding: 18px 40px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 25px rgba(242, 107, 91, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .view-events-btn:hover {
+            background: linear-gradient(135deg, var(--primary-hover), #ff7a6d);
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(242, 107, 91, 0.6);
+        }
+
+        .view-events-btn i {
+            font-size: 1.2rem;
+            transition: 0.3s;
+        }
+
+        .view-events-btn:hover i {
+            transform: translateX(5px);
+        }
+
+        /* DASHBOARD GRID */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            flex-shrink: 0;
+        }
+
+        .glass-card {
+            width: 100%;
+            max-width: 300px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            text-decoration: none;
+            color: var(--text-white);
+            transition: all 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-10px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-icon {
+            font-size: 20px;
+        }
+
+        .glass-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .glass-card p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* PLACEMENT CHART */
+        .chart-mockup {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .chart-legend {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .teal-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--chart-teal);
+            border-radius: 2px;
+        }
+
+        .chart-bars-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 60px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            padding-left: 5px;
+        }
+
+        .y-axis {
+            position: absolute;
+            left: -20px;
+            top: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-size: 8px;
+            color: var(--text-muted);
+        }
+
+        .bar {
+            width: 15%;
+            background: var(--chart-teal);
+            border-radius: 2px 2px 0 0;
+            transition: height 1s ease;
+        }
+
+        .x-axis {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9px;
+            color: var(--text-muted);
+            padding-top: 5px;
+            padding-left: 5px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 992px) {
+            nav {
+                padding: 15px 5%;
+            }
+
+            .menu-toggle {
+                display: block;
+                order: 3;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 75px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 75px);
+                background: rgba(15, 23, 42, 0.98);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                justify-content: center;
+                gap: 30px;
+                transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                z-index: 999;
+            }
+
+            .nav-links.active {
+                left: 0;
+            }
+
+            .user-nav-area {
+                order: 2;
+                margin-left: auto;
+                margin-right: 20px;
+            }
+
+            .main-container {
+                flex-direction: column;
+                justify-content: center;
+                text-align: center;
+                padding: 120px 6% 60px;
+                gap: 60px;
+            }
+
+            .hero-section {
+                max-width: 100%;
+            }
+
+            .hero-section h1 {
+                font-size: 56px;
+            }
+
+            .hero-section p {
+                margin: 0 auto 30px auto;
+            }
+
+            .dashboard-grid {
+                width: 100%;
+                justify-items: center;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero-section h1 {
+                font-size: 42px;
+            }
+
+            .hero-section p {
+                font-size: 16px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .glass-card {
+                max-width: 100%;
+            }
+
+            .view-events-btn {
+                width: 100%;
+                justify-content: center;
+                font-size: 18px;
+                padding: 15px 30px;
+            }
+
+            .user-pill span#nav-username {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-slideshow" id="slideshow"></div>
+
+    <nav>
+        <div class="logo">
+            <span>🎓</span> College BES
+        </div>
+        <div class="nav-links" id="navLinks">
+            <a href="/">Home</a>
+            <a href="/courses">Courses</a>
+            <a href="/placements">Placements</a>
+            <a href="/support">Contact</a>
+        </div>
+        <div class="user-nav-area">
+            <!-- Shown when NOT logged in -->
+            <a href="/all-login" class="login-btn" id="nav-login-btn">Login</a>
+            <!-- Shown when logged in -->
+            <div class="user-pill" id="nav-user-pill">
+                <div class="user-avatar" id="nav-avatar">👤</div>
+                <span id="nav-username">User</span>
+                <span class="online-dot"></span>
+            </div>
+            <a href="/logout" class="logout-btn" id="nav-logout-btn">Logout</a>
+        </div>
+        <div class="menu-toggle" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="hero-section">
+            <h1>Managing Your Future</h1>
+            <p>Smart platform to manage students, attendance, results & placements. All your academic data in one
+                unified, modern interface.</p>
+            <a href="/student-register" class="view-events-btn" id="main-action-btn">
+                <span>Student registration</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- MY PROFILE -->
+            <a href="/all-login" class="glass-card" id="profile-card">
+                <div class="card-header">
+                    <span class="card-icon" id="profile-icon">👤</span>
+                    <div style="flex:1;">
+                        <h3 id="profile-name" style="margin-bottom:2px;">My Profile</h3>
+                        <div id="profile-status"
+                            style="display:none; align-items:center; gap:5px; font-size:12px; color: rgba(255,255,255,0.7);">
+                            <span
+                                style="width:8px; height:8px; border-radius:50%; background:#22c55e; display:inline-block; box-shadow:0 0 6px #22c55e; animation: pulse-dot 1.5s infinite;"></span>
+                            <span>Online</span>
+                            <span id="profile-role-badge"
+                                style="background:rgba(255,255,255,0.15); border-radius:20px; padding:1px 8px; font-size:10px; text-transform:capitalize; margin-left:4px;"></span>
+                        </div>
+                    </div>
+                </div>
+                <p id="profile-desc">Access personal dashboard and academic history.</p>
+            </a>
+
+            <!-- PLACEMENT STATS -->
+            <a href="/placements" class="glass-card">
+                <div class="card-header">
+                    <span class="card-icon">📊</span>
+                    <h3>Placement Stats</h3>
+                </div>
+                <div class="chart-mockup">
+                    <div class="chart-legend">
+                        <div class="teal-dot"></div>
+                        <span>Placement %</span>
+                    </div>
+                    <div class="chart-bars-container">
+                        <div class="y-axis">
+                            <span>100</span>
+                            <span>50</span>
+                            <span>0</span>
+                        </div>
+                        <div class="bar" style="height: 60%"></div>
+                        <div class="bar" style="height: 75%"></div>
+                        <div class="bar" style="height: 65%"></div>
+                        <div class="bar" style="height: 85%"></div>
+                        <div class="bar" style="height: 92%"></div>
+                    </div>
+                    <div class="x-axis">
+                        <span>2019</span>
+                        <span>2020</span>
+                        <span>2021</span>
+                        <span>2022</span>
+                        <span>2023</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- ADMISSION PROCESS -->
+            <a href="/admissions" class="glass-card">
+                <div class="card-header">
+                    <span class="card-icon">📄</span>
+                    <h3>Admission Process</h3>
+                </div>
+                <p>Track application status and enrollment documents.</p>
+            </a>
+
+            <!-- HELP CENTRE -->
+            <a href="/support" class="glass-card">
+                <div class="card-header">
+                    <span class="card-icon">🆘</span>
+                    <h3>Help Centre</h3>
+                </div>
+                <p>FAQs & Live Chat support for all your queries.</p>
+            </a>
+        </div>
+    </div>
+    <style>
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.6;
+                transform: scale(1.3);
+            }
+        }
+    </style>
+
+    <script>
+        function toggleMenu() {
+            const navLinks = document.getElementById('navLinks');
+            const menuToggle = document.querySelector('.menu-toggle i');
+            navLinks.classList.toggle('active');
+            menuToggle.classList.toggle('fa-bars');
+            menuToggle.classList.toggle('fa-times');
+        }
+
+        // BACKGROUND SLIDESHOW LOGIC
+        const images = [
+            "{{ url_for('static', filename='images/bg1.png') }}",
+            "{{ url_for('static', filename='images/bg2.png') }}",
+            "{{ url_for('static', filename='images/bg3.png') }}"
+        ];
+        let currentIndex = 0;
+        const slideshow = document.getElementById('slideshow');
+
+        function changeBg() {
+            slideshow.style.backgroundImage = `url('${images[currentIndex]}')`;
+            currentIndex = (currentIndex + 1) % images.length;
+        }
+
+        // Initialize and set interval
+        changeBg();
+        setInterval(changeBg, 5000); // Change every 5 seconds
+
+        (async () => {
+            try {
+                const res = await fetch('/api/me');
+                const data = await res.json();
+
+                const profileCard = document.getElementById('profile-card');
+                const profileName = document.getElementById('profile-name');
+                const profileDesc = document.getElementById('profile-desc');
+                const profileStatus = document.getElementById('profile-status');
+                const profileIcon = document.getElementById('profile-icon');
+                const profileRoleBadge = document.getElementById('profile-role-badge');
+
+                // Navbar elements
+                const navLoginBtn = document.getElementById('nav-login-btn');
+                const navUserPill = document.getElementById('nav-user-pill');
+                const navUsername = document.getElementById('nav-username');
+                const navAvatar = document.getElementById('nav-avatar');
+                const navLogoutBtn = document.getElementById('nav-logout-btn');
+                const mainActionBtn = document.getElementById('main-action-btn');
+
+                const icons = { admin: '🛡️', teacher: '👨‍🏫', student: '🎓' };
+
+                if (data.logged_in) {
+                    /* ── Profile Card ── */
+                    profileCard.href = '/' + data.role + '-dashboard';
+                    profileName.textContent = data.username;
+                    profileStatus.style.display = 'flex';
+                    profileRoleBadge.textContent = data.role;
+                    profileIcon.textContent = icons[data.role] || '👤';
+                    profileDesc.textContent = 'Welcome back! Click to go to your ' + data.role + ' dashboard.';
+
+                    /* ── Navbar ── */
+                    navLoginBtn.style.display = 'none';          // hide Login
+                    navUserPill.style.display = 'flex';          // show user pill
+                    navUsername.textContent = data.username;
+                    navAvatar.textContent = icons[data.role] || '👤';
+                    navLogoutBtn.style.display = 'inline-block'; // show Logout
+
+                    /* ── Main Action Button ── */
+                    mainActionBtn.innerHTML = '<span>View Events</span> <i class="fas fa-calendar-alt"></i>';
+                    mainActionBtn.href = '/events';
+                } else {
+                    profileCard.href = '/all-login';
+                    navLoginBtn.style.display = 'inline-block';
+                    navUserPill.style.display = 'none';
+                    navLogoutBtn.style.display = 'none';
+
+                    /* ── Main Action Button ── */
+                    mainActionBtn.innerHTML = '<span>Student registration</span> <i class="fas fa-arrow-right"></i>';
+                    mainActionBtn.href = '/student-register';
+                }
+            } catch (e) {
+                // server unreachable – leave defaults
+            }
+        })();
+    </script>
+</body>
+
+</html>

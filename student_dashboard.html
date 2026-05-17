@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | CMS</title>
+    <style>
+        /* GLOBAL CSS VARIABLES */
+        :root {
+            --primary: #3b82f6;
+            --primary-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --bg-dark: #0f172a;
+            --bg-light: #f8fafc;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #38bdf8;
+            --accent: #8b5cf6;
+            --radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(56, 189, 248, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at bottom right, rgba(139, 92, 246, 0.15) 0%, transparent 50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* GLASSMORPHISM UTILITIES */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* TYPOGRAPHY */
+        h1 { font-size: 2.5rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
+        h2 { font-size: 1.8rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; }
+        h3 { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.4; }
+        h4, h5, h6 { font-weight: 600; letter-spacing: -0.01em; }
+        p { font-size: 1rem; line-height: 1.6; color: var(--text-muted); }
+        .text-muted { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+
+        .text-gradient {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hamburger {
+            display: none;
+            padding: 0.6rem;
+            color: var(--text-main);
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 1001;
+            transition: all 0.3s ease;
+            line-height: 1;
+        }
+
+        /* LAYOUT: SIDEBAR + MAIN */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            padding: 1.5rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .sidebar-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            padding-left: 0.5rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .menu-list::-webkit-scrollbar {
+            display: none;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.8rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: var(--glass-bg);
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+            border-color: rgba(139, 92, 246, 0.4);
+        }
+
+        .main-wrapper {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem 3rem 0 3rem;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-width: none;
+        }
+        .main-wrapper::-webkit-scrollbar { display: none; }
+        .section > *:last-child { margin-bottom: 0 !important; }
+
+        /* BUTTONS */
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background: var(--glass-bg);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* FORMS */
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--info);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        /* TABLES */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        th,
+        td {
+            padding: 1rem;
+            text-align: left;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        tbody tr {
+            background: var(--glass-bg);
+            transition: background 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        tbody td:first-child {
+            border-top-left-radius: 8px;
+            border-bottom-left-radius: 8px;
+        }
+
+        tbody td:last-child {
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+
+        /* BADGES */
+        .badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+
+        /* Laptop / Small Desktop: up to 1200px */
+        @media (max-width: 1200px) {
+            .main-wrapper { padding: 2rem 2.5rem; }
+            h1 { font-size: 2.2rem; }
+        }
+
+        /* Tablet Landscape: up to 1024px */
+        @media (max-width: 1024px) {
+            .main-wrapper { padding: 2rem; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.6rem; }
+            h3 { font-size: 1.2rem; }
+        }
+
+        /* Mobile: up to 768px */
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: fixed;
+                top: 1rem;
+                left: 1rem;
+                z-index: 101;
+                background: rgba(15, 23, 42, 0.9);
+                backdrop-filter: blur(10px);
+                border: 1px solid var(--glass-border);
+                border-radius: 10px;
+                width: 45px;
+                height: 45px;
+            }
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .sidebar.open { transform: translateX(0); }
+            .main-wrapper { margin-left: 0; padding: 5.5rem 1.2rem 1.2rem 1.2rem; }
+            .glass-card { padding: 1.2rem; }
+            h1 { font-size: 1.8rem !important; }
+            h2 { font-size: 1.4rem !important; }
+            h3 { font-size: 1.1rem !important; }
+            p, .text-muted { font-size: 0.9rem; }
+            .header-flex { flex-direction: column; align-items: flex-start !important; gap: 1rem; }
+        }
+
+        /* Small Phone: up to 480px */
+        @media (max-width: 480px) {
+            .main-wrapper { padding: 5rem 0.8rem 0.8rem 0.8rem; }
+            .glass-card { padding: 1rem; border-radius: 12px; }
+            h1 { font-size: 1.5rem !important; }
+            h2 { font-size: 1.2rem !important; }
+            h3 { font-size: 1rem !important; }
+            p, .text-muted { font-size: 0.85rem; }
+            .btn { padding: 0.7rem 1.2rem; font-size: 0.9rem; }
+        }
+
+        /* PROFILE SPECIFIC */
+        .profile-tab-btn {
+            flex: 1;
+            padding: 1.2rem;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .profile-tab-btn.active {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .profile-tab-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-main);
+        }
+
+        /* HIDE ALL SCROLLBARS GLOBALLY */
+        * { scrollbar-width: none; }
+        *::-webkit-scrollbar { display: none; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js moved to footer for better loading -->
+</head>
+
+<body class="fade-in dashboard-layout">
+    <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">🎓 CMS Student</div>
+        <nav class="menu-list">
+            <a href="/" class="menu-item"><span>🏠 Back to Home</span></a>
+            <a href="javascript:void(0)" onclick="showSection('overview')" class="menu-item active" id="nav-overview"><span>🏠 Dashboard</span></a>
+            <a href="javascript:void(0)" onclick="showSection('ai')" class="menu-item" id="nav-ai"><span>🤖 AI Intelligence</span></a>
+            <a href="javascript:void(0)" onclick="showSection('materials')" class="menu-item" id="nav-materials"><span>📚 Learning Hub</span></a>
+            <a href="javascript:void(0)" onclick="showSection('chat')" class="menu-item" id="nav-chat"><span>💬 Messenger</span></a>
+            <a href="javascript:void(0)" onclick="showSection('browse-courses')" class="menu-item" id="nav-browse-courses"><span>✨ Enrichment</span></a>
+            <a href="javascript:void(0)" onclick="showSection('notices')" class="menu-item" id="nav-notices"><span>🔔 Notices</span></a>
+            <a href="javascript:void(0)" onclick="showSection('exams')" class="menu-item" id="nav-exams"><span>📝 Assessments</span></a>
+            <a href="javascript:void(0)" onclick="showSection('assignments')" class="menu-item" id="nav-assignments"><span>📅 Assignments</span></a>
+            <a href="javascript:void(0)" onclick="showSection('grades')" class="menu-item" id="nav-grades"><span>📊 Gradebook</span></a>
+            <a href="javascript:void(0)" onclick="showSection('profile-settings')" class="menu-item" id="nav-profile"><span>👤 Management Profile</span></a>
+            <a href="/support" class="menu-item"><span>🎧 Help Center</span></a>
+        </nav>
+        <div style="margin-top:auto; padding: 0 1rem;">
+            <button class="btn btn-outline"
+                style="width: 100%; border-color: var(--danger); color: var(--danger); margin-bottom: 1rem;"
+                onclick="window.location='/logout'">🚪 Logout</button>
+        </div>
+    </aside>
+
+    <main class="main-wrapper">
+        <!-- Dashboard Section -->
+        <div id="section-overview" class="section">
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+                <div>
+                    <h1 class="text-gradient" style="font-size: 2.2rem;">Welcome, <span id="student-name">...</span> ✨
+                    </h1>
+                    <p style="color: var(--text-muted); font-size: 1.1rem;">Track your progress and upcoming lectures.
+                    </p>
+                </div>
+                <div class="glass"
+                    style="padding: 0.8rem 1.5rem; border-radius: 50px; border-color: var(--primary); color: var(--primary); font-weight: 500;"
+                    id="timer">00:00:00</div>
+            </header>
+
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+                <div class="glass-card" style="border-left: 4px solid var(--info);">
+                    <div style="display:flex; justify-content:space-between; align-items:start;">
+                        <div>
+                            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:0.5rem;">Academic
+                                Coverage</p>
+                            <h2 id="attendance-pct" class="text-gradient">0%</h2>
+                        </div>
+                        <div style="font-size: 1.8rem;">📊</div>
+                    </div>
+                </div>
+                <div class="glass-card" style="border-left: 4px solid var(--accent);">
+                    <div style="display:flex; justify-content:space-between; align-items:start;">
+                        <div>
+                            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:0.5rem;">Active
+                                Enrolments</p>
+                            <h2 id="course-count" class="text-gradient">0</h2>
+                        </div>
+                        <div style="font-size: 1.8rem;">🎓</div>
+                    </div>
+                </div>
+                <div class="glass-card" onclick="showSection('chat')"
+                    style="cursor:pointer; border-left: 4px solid var(--success);">
+                    <div style="display:flex; justify-content:space-between; align-items:start;">
+                        <div>
+                            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:0.5rem;">Faculty Support
+                            </p>
+                            <h2 class="text-gradient">Online</h2>
+                        </div>
+                        <div style="font-size: 1.8rem;">💬</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unified Attendance & Session Logic Row -->
+            <div class="glass-card" style="margin-bottom: 3rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2rem;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 1.5rem;">📊</span>
+                        <h3 style="font-size: 1.2rem;">Attendance Intelligence</h3>
+                    </div>
+                    <button class="btn btn-outline"
+                        style="padding:0.4rem 1rem; font-size:0.8rem; border-color: var(--primary); color: var(--primary);"
+                        onclick="loadAttendanceHistory()">↻ Sync Records</button>
+                </div>
+                <div style="display:grid; grid-template-columns: 320px 1fr; gap: 3rem; align-items: start;">
+                    <!-- Summary Chart -->
+                    <div>
+                        <div
+                            style="position:relative; height:200px; display:flex; align-items:center; justify-content:center;">
+                            <canvas id="attendancePieChart"></canvas>
+                        </div>
+                        <div id="attendance-pie-legend"
+                            style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.9rem;">
+                        </div>
+                    </div>
+                    <!-- Detailed Logs -->
+                    <div class="table-container"
+                        style="max-height: 320px; overflow-y: auto; border-left: 1px solid var(--glass-border); padding-left: 2rem;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid var(--glass-border);">
+                                    <th
+                                        style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); padding: 0.5rem 0.8rem; text-align: left;">
+                                        Subject</th>
+                                    <th
+                                        style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); padding: 0.5rem 0.8rem; text-align: left;">
+                                        Date</th>
+                                    <th
+                                        style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); padding: 0.5rem 0.8rem; text-align: right;">
+                                        Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-history-body">
+                                <tr>
+                                    <td colspan="3" style="color:var(--text-muted); padding: 3rem; text-align: center;">
+                                        Synchronizing your session history...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <!-- Active Courses Column -->
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 1.5rem;">📚 Your Active Courses</h3>
+                    <div id="enrolled-courses-list" style="display: grid; gap: 1rem;">
+                        <p>Loading curriculum...</p>
+                    </div>
+                </div>
+
+                <!-- Bulletins Column -->
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 1.5rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between;"
+                        onclick="showSection('notices')">
+                        <span>🔔 Notices</span>
+                        <span style="font-size: 0.75rem; color: var(--info); font-weight: normal; opacity: 0.8;">View
+                            All →</span>
+                    </h3>
+                    <div id="notices-list" style="display: grid; gap: 1rem; overflow-y:auto; max-height: 500px;">
+                        <p>Loading official notices...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Insights Section -->
+        <div id="section-ai" class="section" style="display:none;">
+            <header style="margin-bottom: 2.5rem;">
+                <h1 class="text-gradient" style="font-size: 2.2rem;">Academic Intelligence Hub</h1>
+                <p style="color: var(--text-muted); font-size: 1.1rem;">Neural analytics and performance forecasts
+                    powered by AI.</p>
+            </header>
+
+            <!-- Intelligence Hub Card -->
+            <div class="glass-card"
+                style="margin-bottom: 2.5rem; border-left: 4px solid var(--primary); padding: 2.5rem;">
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 3rem; align-items: center;">
+                    <div style="text-align: center; border-right: 1px solid var(--glass-border); padding-right: 2rem;">
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">Cumulative
+                            Performance</p>
+                        <div id="analytics-text" style="font-size: 3rem; font-weight: 800;" class="text-gradient">...
+                        </div>
+                    </div>
+                    <div>
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                            <h3 style="color: var(--text-main);">AI Diagnostic Report</h3>
+                            <span id="diagnostic-badge" class="badge"
+                                style="background: var(--primary); color: white;">INITIALIZING</span>
+                        </div>
+                        <div id="prediction-text"
+                            style="line-height: 1.6; color: var(--text-main); font-size: 1.05rem;">
+                            Syncing with academic servers...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <div class="glass-card" style="padding: 2rem; border-top: 4px solid var(--success);">
+                    <h2
+                        style="font-size: 1.2rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 1.4rem;">🎯</span> Academic Balance Profile
+                    </h2>
+                    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: center;">
+                        <div style="height: 350px; position: relative;">
+                            <canvas id="balanceChart"></canvas>
+                        </div>
+                        <div>
+                            <p
+                                style="color: var(--text-muted); line-height: 1.6; font-size: 0.95rem; margin-bottom: 2rem;">
+                                This multi-dimensional profile visualizes your consistency across core academic pillars.
+                                Aim for a symmetrical shape to maintain an elite standing.
+                            </p>
+                            <div id="balance-metrics" style="display: flex; flex-direction: column; gap: 1.2rem;">
+                                <!-- Metrics injected here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievement Hub -->
+            <div class="glass-card" style="padding: 2rem; border-top: 4px solid var(--primary);">
+                <h2 style="font-size: 1.2rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 1.4rem;">🏆</span> Achievement & Progress Hub
+                </h2>
+                <div style="display: grid; grid-template-columns: 1fr 2.5fr; gap: 3rem;">
+                    <!-- Left: Assignments -->
+                    <div style="text-align: center; border-right: 1px solid var(--glass-border); padding-right: 2rem;">
+                        <h3 style="font-size: 1rem; color: var(--text-muted); margin-bottom: 1.5rem;">Submissions</h3>
+                        <div style="position:relative; height:200px; display:flex; align-items:center; justify-content:center;">
+                            <canvas id="assignmentChart"></canvas>
+                        </div>
+                        <div id="assignment-legend" style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.9rem;">
+                            <!-- Legend injected here -->
+                        </div>
+                    </div>
+                    <!-- Right: Grades -->
+                    <div>
+                        <h3 style="font-size: 1rem; color: var(--text-muted); margin-bottom: 1.5rem;">Performance Histogram</h3>
+                        <div style="height: 300px;">
+                            <canvas id="gradeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Learning Hub Section -->
+        <div id="section-materials" class="section" style="display:none;">
+            <h1 class="text-gradient" style="margin-bottom: 2rem;">Learning Hub</h1>
+
+            <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+                <button class="btn mat-tab-btn active" onclick="switchMatTab('notes')" id="tab-notes"> Study
+                    Documents</button>
+                <button class="btn mat-tab-btn" onclick="switchMatTab('videos')" id="tab-videos">Video
+                    Lectures</button>
+            </div>
+
+            <div id="mat-content-notes">
+                <div id="notes-grid"
+                    style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;">
+                </div>
+            </div>
+
+            <div id="mat-content-videos" style="display:none;">
+                <div id="videos-grid"
+                    style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Messenger Section -->
+        <div id="section-chat" class="section" style="display:none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h1 class="text-gradient">Internal Messenger</h1>
+                <div id="chat-status" style="font-size: 0.8rem; color: var(--success); display: none;"> Live Connection
+                </div>
+            </div>
+
+            <div
+                style="display: grid; grid-template-columns: 320px 1fr; gap: 1.5rem; height: calc(100vh - 250px); min-height: 550px;">
+                <div class="glass-card" style="padding: 0; display: flex; flex-direction: column;">
+                    <div style="padding: 1.5rem; border-bottom: 1px solid var(--glass-border);">
+                        <h4>Instructors</h4>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">Faculty for your courses</p>
+                    </div>
+                    <div id="chat-contacts" style="overflow-y: auto; flex: 1; padding: 1rem;"></div>
+                </div>
+
+                <div class="glass-card"
+                    style="padding: 0; display: flex; flex-direction: column; overflow: hidden; position: relative;">
+                    <div id="chat-header"
+                        style="padding: 1rem 2rem; border-bottom: 1px solid var(--glass-border); background: rgba(255,255,255,0.03); display: flex; align-items: center; gap: 1rem;">
+                        <div id="target-avatar"
+                            style="width: 40px; height: 40px; border-radius: 50%; background: var(--glass-border); display: none; align-items: center; justify-content: center; font-weight: bold;">
+                        </div>
+                        <div>
+                            <h4 id="chat-target-name">Select an Instructor...</h4>
+                            <span id="target-status" style="font-size: 0.75rem; color: var(--text-muted);">Portal
+                                Idle</span>
+                        </div>
+                    </div>
+
+                    <div id="chat-messages"
+                        style="flex: 1; padding: 1.5rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1.2rem; background: rgba(0,0,0,0.1);">
+                        <div style="margin: auto; text-align: center; color: var(--text-muted);">
+                            <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></div>
+                            <p>Select a facilitator to request assistance.</p>
+                        </div>
+                    </div>
+
+                    <form id="chat-form" onsubmit="sendMessage(event)"
+                        style="padding: 1.2rem; background: var(--bg-dark); border-top: 1px solid var(--glass-border); display: flex; gap: 1rem;">
+                        <input type="text" id="chat-input" placeholder="Draft a query..." autocomplete="off" disabled>
+                        <button type="submit" class="btn btn-primary" style="padding: 0 2rem;" id="sendBtn"
+                            disabled>Send</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enrichment Section --->
+        <div id="section-browse-courses" class="section" style="display:none;">
+            <h1 class="text-gradient" style="margin-bottom: 0.5rem;">Academic Catalog</h1>
+            <p id="enrichment-dept-info" style="color:var(--text-muted); margin-bottom: 2rem;">Discover subjects curated
+                for your department.</p>
+            <div id="all-courses-list"
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;">
+                <p>Curating course listings...</p>
+            </div>
+        </div>
+
+        <!-- Bulletins Section -->
+        <div id="section-notices" class="section" style="display:none;">
+            <h1 class="text-gradient" style="margin-bottom:2rem;">Notices</h1>
+            <div id="notices-section-list"
+                style="display:grid; gap:1.5rem; grid-template-columns:repeat(auto-fill, minmax(400px, 1fr));"></div>
+        </div>
+
+        <!-- Assessments Section ---->
+        <div id="section-exams" class="section" style="display:none;">
+            <h1 class="text-gradient" style="margin-bottom: 2rem;">Academic Assessments</h1>
+            <div id="student-exams-list"
+                style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));"></div>
+        </div>
+
+        <!-- Assignments Section ---->
+        <div id="section-assignments" class="section" style="display:none;">
+            <h1 class="text-gradient" style="margin-bottom: 2rem;">Coursework Assignments</h1>
+            <div id="student-assignments-list"
+                style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));"></div>
+        </div>
+
+        <!-- Grades Section -->
+        <div id="section-grades" class="section" style="display:none;">
+            <h1 class="text-gradient" style="margin-bottom: 2rem;">Academic Record</h1>
+            <div class="glass" style="padding: 2rem; border-radius: var(--radius);">
+                <table style="width:100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--glass-border); text-align: left;">
+                            <th style="padding: 1rem;">Course</th>
+                            <th style="padding: 1rem;">Assessment</th>
+                            <th style="padding: 1rem;">Status</th>
+                            <th style="padding: 1rem;">Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-grades-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Management Profile Section -->
+        <div id="section-profile-settings" class="section" style="display:none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+                <div>
+                    <h1 class="text-gradient">Student Profile</h1>
+                    <p style="color: var(--text-muted);">Manage your personal and academic identity.</p>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 350px 1fr; gap: 2rem;">
+                <!-- Profile Summary Card -->
+                <div class="glass-card" style="text-align: center; height: fit-content;">
+                    <div style="position: relative; width: 120px; height: 120px; margin: 0 auto 1.5rem;">
+                        <img id="profile-img-display" src="/static/images/default-avatar.png" 
+                             style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); padding: 3px;">
+                        <label for="profile-file" style="position: absolute; bottom: 0; right: 0; width: 35px; height: 35px; background: var(--primary-gradient); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid var(--bg-dark);">
+                            <i class="fas fa-camera" style="font-size: 0.8rem;"></i>
+                        </label>
+                        <form id="profile-photo-form" style="display:none;">
+                            <input type="file" id="profile-file" accept="image/*" onchange="uploadProfilePhoto(event)">
+                        </form>
+                    </div>
+                    <h2 id="summary-fullname" class="text-gradient">...</h2>
+                    <p id="summary-role" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Undergraduate Student</p>
+                    
+                    <div style="text-align: left; background: rgba(0,0,0,0.2); border-radius: 12px; padding: 1.5rem; margin-top: 2rem;">
+                        <div style="margin-bottom: 1rem;">
+                            <label style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Student ID / Roll No</label>
+                            <div id="summary-username" style="font-weight: 600;">...</div>
+                        </div>
+                        <div>
+                            <label style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Official Email</label>
+                            <div id="summary-email" style="font-weight: 600;">...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Tabs Card -->
+                <div class="glass-card" style="padding: 0; overflow: hidden;">
+                    <div style="display: flex; background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--glass-border);">
+                        <button class="profile-tab-btn active" onclick="switchProfileTab('personal')">Identity Settings</button>
+                        <button class="profile-tab-btn" onclick="switchProfileTab('security')">Security Protocols</button>
+                    </div>
+                    
+                    <div id="profile-personal" class="profile-tab-content" style="padding: 2.5rem;">
+                        <h3 style="margin-bottom: 2rem;">Update Identity Details</h3>
+                        <form id="update-profile-form" onsubmit="updateStudentProfile(event)">
+                            <div class="input-group">
+                                <label>Full Legal Name</label>
+                                <input type="text" id="prof-fullname" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Official Email Address</label>
+                                <input type="email" id="prof-email" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Student Roll Number (Read-only)</label>
+                                <input type="text" id="prof-username" readonly style="opacity: 0.6; cursor: not-allowed;">
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Save Identity Changes</button>
+                        </form>
+                    </div>
+
+                    <div id="profile-security" class="profile-tab-content" style="padding: 2.5rem; display: none;">
+                        <h3 style="margin-bottom: 2rem;">Access Credential Management</h3>
+                        <form id="change-pass-form" onsubmit="changeStudentPassword(event)">
+                            <div class="input-group">
+                                <label>Current Security Key</label>
+                                <input type="password" id="old-pass" required>
+                            </div>
+                            <div class="input-group">
+                                <label>New Security Key</label>
+                                <input type="password" id="new-pass" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Confirm New Key</label>
+                                <input type="password" id="confirm-pass" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; background: var(--danger);">Authorize Key Update</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Quiz Taking Modal -->
+    <div id="quiz-modal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <div>
+                    <h2 id="quiz-title">Quiz</h2>
+                    <span id="quiz-time-left"
+                        style="color: var(--danger); font-weight: 700; font-size: 1.2rem;">00:00</span>
+                </div>
+                <button onclick="closeModals()"
+                    style="background:none; border:none; color:white; cursor:pointer; font-size:1.5rem;">&times;</button>
+            </div>
+            <div id="quiz-questions"></div>
+            <button id="quiz-submit-btn" class="btn btn-primary" style="width:100%; margin-top:2rem;">SUBMIT
+                ANSWERS</button>
+        </div>
+    </div>
+    <!-- Assignment Submission Modal -->
+    <div id="submission-modal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 id="sub-title">Submit Assignment</h2>
+                <button onclick="closeModals()"
+                    style="background:none; border:none; color:white; cursor:pointer; font-size:1.5rem;">&times;</button>
+            </div>
+            <form onsubmit="handleSubmission(event)">
+                <input type="hidden" id="sub-assignment-id">
+                <div class="input-group">
+                    <label>Upload File</label>
+                    <input type="file" name="file" required style="padding: 0.5rem; background: var(--glass-bg);">
+                </div>
+                <div class="input-group">
+                    <label>Remarks</label>
+                    <textarea name="remarks" rows="3" placeholder="Additional notes..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">🚀 FINAL SUBMIT</button>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: var(--bg-dark);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            width: 90%;
+            max-width: 550px;
+        }
+
+        .quiz-opt {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-opt:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .quiz-opt input {
+            width: auto;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+
+    <style>
+        .mat-tab-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            flex: 1;
+            transition: all 0.3s ease;
+        }
+
+        .mat-tab-btn.active {
+            border-color: var(--primary);
+            color: white;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .chat-contact-item {
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .chat-contact-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .chat-contact-item.active {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.2);
+            color: white;
+        }
+
+        .vid-card iframe {
+            width: 100%;
+            border-radius: 12px;
+            border: none;
+            aspect-ratio: 16/9;
+            margin-bottom: 1rem;
+        }
+    </style>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // ============================================================
+        // STATE
+        // ============================================================
+        let currentTarget = null;
+        let myInfo = null;
+        let chatPollInterval = null;
+        let activeMatTab = 'notes';
+        let quizTimer = null;
+
+        // AI chart instances
+        let attendanceChartInstance = null;
+        let performanceChartInstance = null;
+        let assignmentChartInstance = null;
+        let gradeChartInstance = null;
+        let attendanceData = [], examsAI = [], assignmentsAI = [];
+
+        // Overview pie chart
+        let overviewPieChartInstance = null;
+
+        // ============================================================
+        // HELPERS
+        // ============================================================
+        function escHtml(str) {
+            if (str == null) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function showToast(msg, type = 'success') {
+            let t = document.getElementById('stu-toast');
+            if (!t) {
+                t = document.createElement('div');
+                t.id = 'stu-toast';
+                t.style.cssText = 'position:fixed;bottom:2rem;right:2rem;padding:1rem 1.5rem;border-radius:12px;color:white;font-weight:500;z-index:9999;transition:opacity 0.4s;';
+                document.body.appendChild(t);
+            }
+            t.style.background = type === 'success' ? 'var(--success)' : type === 'warning' ? 'var(--warning)' : 'var(--danger)';
+            t.innerText = msg;
+            t.style.opacity = '1';
+            clearTimeout(t._timer);
+            t._timer = setTimeout(() => t.style.opacity = '0', 3200);
+        }
+
+        function closeModals() {
+            document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+            if (quizTimer) clearInterval(quizTimer);
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) sidebar.classList.toggle('open');
+        }
+
+        // ============================================================
+        // AUTH
+        // ============================================================
+        async function checkAuth() {
+            try {
+                const res = await fetch('/api/me');
+                if (res.status === 401) { window.location.href = '/all-login'; return null; }
+                const data = await res.json();
+                if (!data.logged_in || data.role !== 'student') {
+                    window.location.href = '/all-login';
+                    return null;
+                }
+                
+                // Payment enforcement
+                if (data.payment_status === 'pending') {
+                    window.location.href = '/payment';
+                    return null;
+                }
+
+                myInfo = data;
+                return data;
+            } catch { window.location.href = '/all-login'; return null; }
+        }
+
+        // ============================================================
+        // NAVIGATION
+        // ============================================================
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            const section = document.getElementById('section-' + id);
+            if (section) section.style.display = 'block';
+
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            const navEl = document.getElementById('nav-' + id);
+            if (navEl) navEl.classList.add('active');
+
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) sidebar.classList.remove('open');
+
+            if (id === 'ai') { fetchAIStats(); }
+            if (id === 'materials') loadMaterials();
+            if (id === 'browse-courses') loadAllCourses();
+            if (id === 'notices') loadNotices();
+            if (id === 'exams') loadExams();
+            if (id === 'assignments') loadAssignments();
+            if (id === 'grades') loadGradebook();
+            if (id === 'profile-settings') loadStudentProfile();
+            if (id === 'chat') { loadChatContacts(); startChatPolling(); }
+            else stopChatPolling();
+        }
+
+        // ============================================================
+        // DASHBOARD
+        // ============================================================
+        async function loadDashboard() {
+            try {
+                const res = await fetch('/api/student/dashboard');
+                const data = await res.json();
+
+                const name = data.studentName || data.fullname || data.username || 'Student';
+                document.getElementById('student-name').innerText = name.split(' ')[0];
+                document.getElementById('course-count').innerText = (data.courses || []).length;
+                document.getElementById('attendance-pct').innerText = (data.attendance || 0) + '%';
+
+                document.getElementById('enrolled-courses-list').innerHTML = (data.courses || []).length
+                    ? data.courses.map(c => `
+                        <div class="glass" style="padding:1.2rem;border-radius:var(--radius);display:flex;align-items:center;gap:15px;border-left:3px solid var(--info);">
+                             <div style="font-size:1.8rem;">📘</div>
+                            <div>
+                                <div style="font-weight:700;">${escHtml(c.name)}</div>
+                                <div style="font-size:0.8rem;color:var(--text-muted);">Prof: ${escHtml(c.teacher_name || 'Academic Board')} &bull; Code: ${escHtml(c.code)}</div>
+                            </div>
+                        </div>`).join('')
+                    : '<p style="color:var(--text-muted);">Enrol in courses via the Catalog.</p>';
+
+                loadAttendanceHistory();
+                loadNotices();
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadAttendanceHistory() {
+            try {
+                const res = await fetch('/api/student/attendance/history');
+                const data = await res.json();
+                document.getElementById('attendance-history-body').innerHTML = data.length
+                    ? data.map(r => `
+                        <tr style="background:rgba(255,255,255,0.01);">
+                            <td style="font-size:0.85rem;padding:0.8rem;">${escHtml(r.course_name)}</td>
+                            <td style="font-size:0.85rem;color:var(--text-muted);">${new Date(r.date).toLocaleDateString()}</td>
+                            <td style="text-align:right;">
+                                <span class="badge ${r.status === 'present' ? 'badge-success' : 'badge-danger'}" style="font-size:0.6rem;">${(r.status || '').toUpperCase()}</span>
+                            </td>
+                        </tr>`).join('')
+                    : '<tr><td colspan="3" style="text-align:center;padding:2rem;color:var(--text-muted);">No recent sessions found.</td></tr>';
+
+                // Render pie chart from same data
+                renderOverviewAttendancePie(data);
+            } catch (e) { console.error(e); }
+        }
+
+        function renderOverviewAttendancePie(data) {
+            const canvas = document.getElementById('attendancePieChart');
+            if (!canvas) return;
+
+            const present = (data || []).filter(r => r.status === 'present').length;
+            const absent = (data || []).filter(r => r.status !== 'present').length;
+            const total = present + absent;
+
+            // Update legend
+            const legend = document.getElementById('attendance-pie-legend');
+            if (legend) {
+                legend.innerHTML = [
+                    `<span style="color:#10b981;">● Present: <strong>${present}</strong></span>`,
+                    `<span style="color:#ef4444;">● Absent: <strong>${absent}</strong></span>`,
+                    `<span style="color:var(--text-muted);">Total: <strong>${total}</strong></span>`
+                ].join('');
+            }
+
+            if (overviewPieChartInstance) overviewPieChartInstance.destroy();
+            overviewPieChartInstance = new Chart(canvas, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Present', 'Absent'],
+                    datasets: [{
+                        data: [present || 0, absent || 0],
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.85)',
+                            'rgba(239, 68, 68, 0.75)'
+                        ],
+                        borderColor: [
+                            'rgba(16, 185, 129, 1)',
+                            'rgba(239, 68, 68, 1)'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => {
+                                    const pct = total ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
+                                    return ` ${ctx.label}: ${ctx.parsed} (${pct}%)`;
+                                }
+                            },
+                            bodyColor: '#f8fafc',
+                            backgroundColor: 'rgba(15,23,42,0.9)',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1
+                        }
+                    },
+                    animation: {
+                        animateScale: true,
+                        duration: 800
+                    }
+                },
+                plugins: [{
+                    id: 'centerText',
+                    afterDraw(chart) {
+                        const { ctx, chartArea: { width, height, left, top } } = chart;
+                        const pct = total ? Math.round((present / total) * 100) : 0;
+                        ctx.save();
+                        const cx = left + width / 2;
+                        const cy = top + height / 2;
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.font = 'bold 1.6rem Poppins, Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(pct + '%', cx, cy - 10);
+                        ctx.font = '0.7rem Poppins, Inter, sans-serif';
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.fillText('Attendance', cx, cy + 14);
+                        ctx.restore();
+                    }
+                }]
+            });
+        }
+
+        // ============================================================
+        // MATERIALS
+        // ============================================================
+        function switchMatTab(type) {
+            activeMatTab = type;
+            document.querySelectorAll('.mat-tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + type).classList.add('active');
+            document.getElementById('mat-content-notes').style.display = type === 'notes' ? 'block' : 'none';
+            document.getElementById('mat-content-videos').style.display = type === 'videos' ? 'block' : 'none';
+            loadMaterials();
+        }
+
+        async function loadMaterials() {
+            try {
+                const res = await fetch('/api/student/materials');
+                const data = await res.json();
+                const notes = data.filter(m => m.type === 'note');
+                const videos = data.filter(m => m.type === 'video');
+
+                document.getElementById('notes-grid').innerHTML = notes.length
+                    ? notes.map(m => `
+                        <div class="glass-card" style="padding:1.2rem;display:flex;flex-direction:column;">
+                            <div style="flex:1;">
+                                <h4 style="margin-bottom:0.4rem;">${escHtml(m.title)}</h4>
+                                <p style="font-size:0.75rem;color:var(--info);margin-bottom:1rem;">Course: ${escHtml(m.course_name || '')}</p>
+                                <p style="font-size:0.8rem;color:var(--text-muted);line-height:1.4;">Shared study material from your instructor.</p>
+                            </div>
+                            <div style="margin-top:1.5rem;">
+                                 <a href="${m.content && (m.content.startsWith('http') || m.content.startsWith('/')) ? m.content : '#'}" target="_blank"
+                                    class="btn btn-outline" style="width:100%;font-size:0.8rem;">📄 OPEN DOCUMENT</a>
+                            </div>
+                        </div>`).join('')
+                    : '<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--text-muted);">No documents shared by instructors yet.</div>';
+
+                document.getElementById('videos-grid').innerHTML = videos.length
+                    ? videos.map(m => {
+                        let embedUrl = '';
+                        if (m.content && (m.content.includes('youtube.com') || m.content.includes('youtu.be'))) {
+                            const parts = m.content.split('v=');
+                            const vid = (parts[1] || m.content.split('/').pop() || '').split('&')[0];
+                            embedUrl = `https://www.youtube.com/embed/${vid}`;
+                        }
+                        return `
+                        <div class="glass-card vid-card" style="padding:1rem;">
+                            ${embedUrl
+                                ? `<iframe src="${embedUrl}" allowfullscreen></iframe>`
+                                : `<div style="height:150px;background:rgba(0,0,0,0.4);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem;color:var(--text-muted);">Invalid Video URL</div>`}
+                            <h4 style="margin-bottom:0.3rem;">${escHtml(m.title)}</h4>
+                            <p style="font-size:0.75rem;color:var(--info);">Subject: ${escHtml(m.course_name || '')}</p>
+                                <a href="${escHtml(m.content || '#')}" target="_blank"
+                               style="font-size:0.75rem;color:var(--text-muted);text-decoration:none;display:block;margin-top:0.5rem;">Direct Link 🔗</a>
+                        </div>`;
+                    }).join('')
+                    : '<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--text-muted);">No video lectures released yet.</div>';
+            } catch (e) { console.error(e); }
+        }
+
+        // ============================================================
+        // CHAT  (REST polling)
+        // ============================================================
+        async function loadChatContacts() {
+            try {
+                const res = await fetch('/api/chat/contacts');
+                const data = await res.json();
+                document.getElementById('chat-contacts').innerHTML = data.length
+                    ? data.map(c => `
+                        <div class="chat-contact-item ${currentTarget && currentTarget.id == c.id ? 'active' : ''}"
+                             onclick="selectContact(${c.id},'${c.role}','${escHtml(c.fullname)}',this)">
+                            <div style="font-weight:600;">👨‍🏫 ${escHtml(c.fullname)}</div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);">Faculty Facilitator</div>
+                        </div>`).join('')
+                    : '<p style="text-align:center;padding:2rem;font-size:0.8rem;color:var(--text-muted);">Enrol in courses to connect with faculty.</p>';
+            } catch (e) { console.error(e); }
+        }
+
+        function selectContact(id, role, name, el) {
+            currentTarget = { id, role, name };
+            document.querySelectorAll('.chat-contact-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('chat-target-name').innerText = name;
+            document.getElementById('target-status').innerText = 'Loading...';
+            document.getElementById('target-avatar').innerText = name.charAt(0).toUpperCase();
+            document.getElementById('target-avatar').style.display = 'flex';
+            document.getElementById('chat-input').disabled = false;
+            document.getElementById('sendBtn').disabled = false;
+            loadChatHistory();
+        }
+
+        async function loadChatHistory() {
+            if (!currentTarget) return;
+            try {
+                const res = await fetch(`/api/chat/history?target_id=${currentTarget.id}&target_role=${currentTarget.role}`);
+                const messages = await res.json();
+                const container = document.getElementById('chat-messages');
+
+                if (!Array.isArray(messages) || !messages.length) {
+                    container.innerHTML = '<div style="margin:auto;text-align:center;color:var(--text-muted);">No messages yet — start the conversation! 👋</div>';
+                } else {
+                    container.innerHTML = messages.map(m => {
+                        const isMine = (m.sender_id == myInfo.user_id);
+                        return `<div style="align-self:${isMine ? 'flex-end' : 'flex-start'};max-width:75%;">
+                            <div class="glass" style="padding:0.8rem 1.2rem;border-radius:18px;
+                                border-color:${isMine ? 'rgba(59,130,246,0.4)' : 'var(--glass-border)'};
+                                background:${isMine ? 'rgba(59,130,246,0.1)' : 'rgba(255,255,255,0.02)'};"
+                            >${escHtml(m.content)}</div>
+                            <div style="font-size:0.6rem;color:var(--text-muted);margin-top:4px;text-align:${isMine ? 'right' : 'left'};">
+                                ${new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+                container.scrollTop = container.scrollHeight;
+                document.getElementById('target-status').innerText = 'Active';
+            } catch (e) { console.error(e); }
+        }
+
+        async function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const content = input.value.trim();
+            if (!content || !currentTarget) return;
+            input.value = '';
+            try {
+                const res = await fetch('/api/chat/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        content,
+                        target_id: currentTarget.id,
+                        target_role: currentTarget.role
+                    })
+                });
+                if (res.ok) loadChatHistory();
+                else showToast('Message failed.', 'error');
+            } catch { showToast('Network error.', 'error'); }
+        }
+
+        function startChatPolling() {
+            stopChatPolling();
+            document.getElementById('chat-status').style.display = 'block';
+            chatPollInterval = setInterval(() => {
+                if (currentTarget) loadChatHistory();
+            }, 4000);
+        }
+
+        function stopChatPolling() {
+            if (chatPollInterval) { clearInterval(chatPollInterval); chatPollInterval = null; }
+            const el = document.getElementById('chat-status');
+            if (el) el.style.display = 'none';
+        }
+
+        // ============================================================
+        // CATALOG & NOTICES
+        // ============================================================
+        async function loadAllCourses() {
+            try {
+                const [coursesRes, dashRes] = await Promise.all([
+                    fetch('/api/student/courses'),
+                    fetch('/api/student/dashboard')
+                ]);
+                const courses = await coursesRes.json();
+                const dashData = await dashRes.json();
+                const myCourseIds = (dashData.courses || []).map(c => c.id);
+
+                const deptInfo = document.getElementById('enrichment-dept-info');
+                if (dashData.department) {
+                    deptInfo.innerText = `Displaying subjects curated for the ${dashData.department} department.`;
+                } else {
+                    deptInfo.innerText = `Please contact administration to assign your department for a curated catalog.`;
+                }
+
+                document.getElementById('all-courses-list').innerHTML = courses.length
+                    ? courses.map(c => `
+                        <div class="glass-card" style="padding:1.5rem;display:flex;flex-direction:column;border-top:3px solid var(--info);">
+                            <div style="flex:1;">
+                                <h4 style="margin-bottom:0.5rem;">${escHtml(c.name)}</h4>
+                                <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:1rem;">Code: ${escHtml(c.code)}</p>
+                                <div style="display:flex;align-items:center;gap:8px;margin-bottom:1rem;">
+                                    <div style="width:24px;height:24px;border-radius:50%;background:var(--glass-border);display:flex;align-items:center;justify-content:center;font-size:0.7rem;">👨‍🏫</div>
+                                    <span style="font-size:0.8rem;color:var(--text-main);">Facilitator: ${escHtml(c.teacher_name || 'TBA')}</span>
+                                </div>
+                            </div>
+                            <div style="margin-top:1rem;">
+                                ${myCourseIds.includes(c.id)
+                            ? '<button class="btn btn-outline" disabled style="width:100%;border-color:var(--success);color:var(--success);">✅ ALREADY ENROLLED</button>'
+                            : `<button class="btn btn-primary" style="width:100%;" onclick="enrollCourse(${c.id})">🎓 ENROL NOW</button>`}
+                            </div>
+                        </div>`).join('')
+                    : '<p style="color:var(--text-muted);">No courses available in the catalog.</p>';
+            } catch (e) { console.error(e); }
+        }
+
+        async function enrollCourse(id) {
+            const res = await fetch('/api/student/enroll', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ course_id: id })
+            });
+            if (res.ok) { showToast('Enrolled successfully!'); loadDashboard(); loadAllCourses(); }
+            else showToast('Enrolment failed.', 'error');
+        }
+
+        let noticeObserver = null;
+
+        // Manual hard dismiss (removes from everywhere)
+        function dismissNotice(id, element) {
+            const dismissed = JSON.parse(localStorage.getItem('dismissed_notices') || '[]');
+            if (!dismissed.includes(id)) {
+                dismissed.push(id);
+                localStorage.setItem('dismissed_notices', JSON.stringify(dismissed));
+            }
+            if (element) {
+                element.style.opacity = '0';
+                element.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    if (element.parentElement) element.remove();
+                    // Sync other views
+                    loadNotices();
+                }, 500);
+            } else {
+                loadNotices();
+            }
+        }
+
+        // Automatic soft dismiss (removes only from the dashboard widget)
+        function softDismissNotice(id, element) {
+            const seen = JSON.parse(localStorage.getItem('seen_in_widget') || '[]');
+            if (!seen.includes(id)) {
+                seen.push(id);
+                localStorage.setItem('seen_in_widget', JSON.stringify(seen));
+            }
+            if (element) {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(-10px)';
+                setTimeout(() => {
+                    if (element.parentElement) element.remove();
+                }, 600);
+            }
+        }
+
+        async function loadNotices() {
+            try {
+                const res = await fetch('/api/notices');
+                const data = await res.json();
+                const dismissed = JSON.parse(localStorage.getItem('dismissed_notices') || '[]');
+                const seen = JSON.parse(localStorage.getItem('seen_in_widget') || '[]');
+
+                // Filter for both views based on role and hard-dismiss status
+                const baseNotices = data.filter(n => (n.role === 'all' || n.role === 'student') && !dismissed.includes(n.id));
+
+                const sideEl = document.getElementById('notices-list');
+                const fullEl = document.getElementById('notices-section-list');
+
+                if (sideEl) {
+                    const widgetNotices = baseNotices.filter(n => !seen.includes(n.id));
+                    sideEl.innerHTML = widgetNotices.map(n => `
+                        <div class="glass notice-card widget-notice" data-notice-id="${n.id}" style="padding:1rem;border-radius:var(--radius);border-left:2px solid var(--accent); position: relative; transition: all 0.6s ease;">
+                            <button onclick="dismissNotice(${n.id}, this.parentElement)" title="Dismiss Everywhere" style="position: absolute; top: 0.5rem; right: 0.5rem; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem; line-height: 1; z-index: 10;">&times;</button>
+                            <h4 style="color:var(--info);font-size:0.9rem;margin-bottom:0.4rem; padding-right: 1.5rem;">${escHtml(n.title)}</h4>
+                            <p style="font-size:0.8rem;line-height:1.4;margin-bottom:0.8rem;">${escHtml(n.content)}</p>
+                            <div style="display:flex;justify-content:space-between;font-size:0.65rem;color:var(--text-muted);">
+                                <span>${new Date(n.created_at).toLocaleDateString()}</span>
+                            </div>
+                        </div>`).join('') || '<p style="text-align:center;padding:1rem;color:var(--text-muted);">No new bulletins.</p>';
+                }
+
+                if (fullEl) {
+                    fullEl.innerHTML = baseNotices.map(n => `
+                        <div class="glass notice-card" data-notice-id="${n.id}" style="padding:1.5rem;border-radius:var(--radius);border-left:3px solid var(--accent); position: relative; transition: all 0.5s ease; margin-bottom: 1rem;">
+                            <button onclick="dismissNotice(${n.id}, this.parentElement)" title="Remove Record" style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.5rem; line-height: 1; z-index: 10;">&times;</button>
+                            <h2 style="color:var(--info);font-size:1.2rem;margin-bottom:0.8rem; padding-right: 2rem;">${escHtml(n.title)}</h2>
+                            <p style="font-size:1rem;line-height:1.6;margin-bottom:1.5rem; color: var(--text-main);">${escHtml(n.content)}</p>
+                            <div style="display:flex;justify-content:space-between;align-items:center; border-top: 1px solid var(--glass-border); padding-top: 1rem; font-size:0.8rem;color:var(--text-muted);">
+                                <span>Posted by: <strong style="color:var(--info);">${escHtml(n.created_by)}</strong></span>
+                                <span>${new Date(n.created_at).toLocaleString()}</span>
+                            </div>
+                        </div>`).join('') || '<p style="text-align:center;padding:4rem;color:var(--text-muted);font-size:1.2rem;">The bulletin board is currently empty.</p>';
+                }
+
+                // Auto-dismiss logic using IntersectionObserver
+                if (noticeObserver) noticeObserver.disconnect();
+                noticeObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const card = entry.target;
+                            const noticeId = parseInt(card.getAttribute('data-notice-id'));
+                            // After 6 seconds of being visible in the WIDGET, soft-dismiss it
+                            setTimeout(() => {
+                                if (document.body.contains(card)) {
+                                    softDismissNotice(noticeId, card);
+                                }
+                            }, 6000);
+                            noticeObserver.unobserve(card);
+                        }
+                    });
+                }, { threshold: 0.6 });
+
+                // Only observe notices in the sidebar/home widget
+                document.querySelectorAll('#notices-list .widget-notice').forEach(card => {
+                    noticeObserver.observe(card);
+                });
+
+            } catch (e) { console.error(e); }
+        }
+
+        // ============================================================
+        // EXAMS
+        // ============================================================
+        async function loadExams() {
+            try {
+                const dashRes = await fetch('/api/student/dashboard');
+                const dashData = await dashRes.json();
+                const container = document.getElementById('student-exams-list');
+                container.innerHTML = '';
+
+                for (const course of (dashData.courses || [])) {
+                    const eres = await fetch(`/api/student/exams/${course.id}`);
+                    const exams = await eres.json();
+                    if (!exams.length) continue;
+                    container.innerHTML += exams.map(e => `
+                        <div class="glass-card">
+                            <h4 style="color:var(--danger);margin-bottom:0.5rem;">${escHtml(e.title)}</h4>
+                            <p style="font-size:0.8rem;color:var(--text-muted);margin:0.5rem 0;">Subject: ${escHtml(course.name)} &bull; ${e.duration} mins</p>
+                            <div style="margin-top:1.5rem;">
+                                ${e.my_score !== null && e.my_score !== undefined
+                            ? `<div class="badge badge-success" style="width:100%;text-align:center;">SCORE: ${e.my_score} / ${e.total_ques}</div>`
+                            : `<button class="btn btn-primary" style="width:100%;" onclick="startQuiz(${e.id})">▶ START QUIZ</button>`}
+                            </div>
+                        </div>`).join('');
+                }
+                if (!container.innerHTML)
+                    container.innerHTML = '<p style="color:var(--text-muted);">No assessments available for your enrolled courses.</p>';
+            } catch (e) { console.error(e); }
+        }
+
+        async function startQuiz(id) {
+            try {
+                const res = await fetch(`/api/exams/${id}`);
+                const exam = await res.json();
+                if (exam.error) return showToast(exam.error, 'error');
+
+                document.getElementById('quiz-modal').style.display = 'flex';
+                document.getElementById('quiz-title').innerText = exam.title;
+                document.getElementById('quiz-questions').innerHTML = exam.questions.map((q, i) => `
+                    <div class="glass" style="padding:1.5rem;margin-bottom:1.5rem;border-radius:12px;">
+                        <p style="margin-bottom:1rem;font-weight:600;">${i + 1}. ${escHtml(q.question_text)}</p>
+                        <div style="display:grid;gap:0.8rem;">
+                            <label class="quiz-opt"><input type="radio" name="q-${q.id}" value="a"> ${escHtml(q.option_a)}</label>
+                            <label class="quiz-opt"><input type="radio" name="q-${q.id}" value="b"> ${escHtml(q.option_b)}</label>
+                            <label class="quiz-opt"><input type="radio" name="q-${q.id}" value="c"> ${escHtml(q.option_c)}</label>
+                            <label class="quiz-opt"><input type="radio" name="q-${q.id}" value="d"> ${escHtml(q.option_d)}</label>
+                        </div>
+                    </div>`).join('');
+
+                document.getElementById('quiz-submit-btn').onclick = () => submitQuiz(id, exam.questions);
+
+                let timeLeft = exam.duration * 60;
+                const timerEl = document.getElementById('quiz-time-left');
+                if (quizTimer) clearInterval(quizTimer);
+                quizTimer = setInterval(() => {
+                    timeLeft--;
+                    const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+                    timerEl.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+                    if (timeLeft <= 0) { clearInterval(quizTimer); submitQuiz(id, exam.questions); }
+                }, 1000);
+            } catch (e) { showToast('Failed to load quiz.', 'error'); }
+        }
+
+        async function submitQuiz(examId, questions) {
+            clearInterval(quizTimer);
+            const answers = {};
+            questions.forEach(q => {
+                const checked = document.querySelector(`input[name="q-${q.id}"]:checked`);
+                if (checked) answers[q.id] = checked.value;
+            });
+            const res = await fetch(`/api/exams/${examId}/submit`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ answers })
+            });
+            const data = await res.json();
+            showToast(`Result: ${data.score} / ${data.total}`, 'success');
+            document.getElementById('quiz-modal').style.display = 'none';
+            loadExams();
+        }
+
+        // ============================================================
+        // ASSIGNMENTS
+        // ============================================================
+        async function loadAssignments() {
+            try {
+                const dashRes = await fetch('/api/student/dashboard');
+                const dashData = await dashRes.json();
+                const container = document.getElementById('student-assignments-list');
+                container.innerHTML = '';
+
+                for (const course of (dashData.courses || [])) {
+                    const ares = await fetch(`/api/student/assignments/${course.id}`);
+                    const assns = await ares.json();
+                    if (!assns.length) continue;
+                    container.innerHTML += assns.map(a => `
+                        <div class="glass-card">
+                            <h4 style="color:var(--warning);margin-bottom:0.5rem;">${escHtml(a.title)}</h4>
+                            <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:1rem;">
+                                Course: ${escHtml(course.name)} &bull; Due: ${a.due_date ? new Date(a.due_date).toLocaleString() : 'N/A'}
+                            </p>
+                            <p style="font-size:0.85rem;line-height:1.4;">${escHtml(a.description || '')}</p>
+                            <div style="margin-top:1.5rem;">
+                                ${a.submitted_at
+                            ? `<div class="badge badge-success" style="width:100%;text-align:center;">✅ SUBMITTED (Grade: ${escHtml(a.grade || 'Pending')})</div>`
+                            : `<button class="btn btn-outline" style="width:100%;" onclick="openSubmitModal(${a.id},'${escHtml(a.title)}')">📤 UPLOAD SUBMISSION</button>`}
+                            </div>
+                        </div>`).join('');
+                }
+                if (!container.innerHTML)
+                    container.innerHTML = '<p style="color:var(--text-muted);">No assignments posted for your enrolled courses.</p>';
+            } catch (e) { console.error(e); }
+        }
+
+        function openSubmitModal(id, title) {
+            document.getElementById('submission-modal').style.display = 'flex';
+            document.getElementById('sub-title').innerText = 'Submit: ' + title;
+            document.getElementById('sub-assignment-id').value = id;
+        }
+
+        async function handleSubmission(e) {
+            e.preventDefault();
+            const id = document.getElementById('sub-assignment-id').value;
+            const res = await fetch(`/api/student/assignments/${id}/submit`, {
+                method: 'POST',
+                body: new FormData(e.target)
+            });
+            if (res.ok) {
+                document.getElementById('submission-modal').style.display = 'none';
+                e.target.reset();
+                showToast('Assignment submitted!');
+                loadAssignments();
+            } else showToast('Submission failed.', 'error');
+        }
+
+        // ============================================================
+        // GRADEBOOK
+        // ============================================================
+        async function loadGradebook() {
+            try {
+                const res = await fetch('/api/student/grades');
+                const data = await res.json();
+                const tbody = document.getElementById('student-grades-table');
+                tbody.innerHTML = '';
+
+                data.forEach(item => {
+                    const status = item.item_type === 'Exam'
+                        ? (item.my_score !== null ? 'Completed' : 'Pending')
+                        : (item.submitted_at ? 'Submitted' : 'Pending');
+
+                    const scoreText = item.my_score !== null
+                        ? (item.item_type === 'Exam' ? `${item.my_score}/${item.total_score}` : item.my_score)
+                        : '-';
+
+                    tbody.innerHTML += `
+                        <tr style="border-bottom:1px solid rgba(255,255,255,0.05); transition: background 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding:1.2rem;">${escHtml(item.course_name)}</td>
+                            <td style="padding:1.2rem;">
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <span style="font-size:0.8rem;">${item.item_type === 'Exam' ? '📝' : '📤'}</span>
+                                    ${escHtml(item.item_title)}
+                                </div>
+                            </td>
+                            <td style="padding:1.2rem;">
+                                <span class="badge ${status === 'Pending' ? 'badge-warning' : 'badge-success'}">${status}</span>
+                            </td>
+                            <td style="padding:1.2rem;font-weight:bold;color:var(--primary);">${scoreText}</td>
+                        </tr>`;
+                });
+
+                if (!data.length) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:3rem;color:var(--text-muted);">No academic records found in your curriculum.</td></tr>';
+                }
+            } catch (e) { console.error('Gradebook sync error:', e); }
+        }
+
+        // ============================================================
+        // AI INSIGHTS
+        // ============================================================
+        let balanceChartInstance = null;
+
+        function renderBalanceChart() {
+            if (balanceChartInstance) balanceChartInstance.destroy();
+            const canvas = document.getElementById('balanceChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const currentAttendanceText = document.getElementById('attendance-pct').innerText;
+            const currentAttendance = parseFloat(currentAttendanceText) || 0;
+            const avgExamPct = examsAI.length ? examsAI.reduce((a, b) => a + b.percentage, 0) / examsAI.length : 0;
+            const submittedCount = assignmentsAI.filter(a => a.submitted_at).length;
+            const assignRate = assignmentsAI.length ? (submittedCount / assignmentsAI.length) * 100 : 0;
+
+            const metricsEl = document.getElementById('balance-metrics');
+            if (metricsEl) {
+                metricsEl.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:1.2rem; background:rgba(56,189,248,0.08); border-radius:14px; border-left:4px solid #38bdf8; transition:transform 0.3s;" onmouseover="this.style.transform='translateX(8px)'" onmouseout="this.style.transform='translateX(0)'">
+                        <span style="color:#38bdf8; font-weight:600; font-size:0.9rem;">📅 Attendance Rate</span>
+                        <span style="font-weight:800; font-size:1.1rem;">${currentAttendance.toFixed(1)}%</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:1.2rem; background:rgba(16,185,129,0.08); border-radius:14px; border-left:4px solid #10b981; transition:transform 0.3s;" onmouseover="this.style.transform='translateX(8px)'" onmouseout="this.style.transform='translateX(0)'">
+                        <span style="color:#10b981; font-weight:600; font-size:0.9rem;">✍️ Assessment Score</span>
+                        <span style="font-weight:800; font-size:1.1rem;">${avgExamPct.toFixed(1)}%</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:1.2rem; background:rgba(139,92,246,0.08); border-radius:14px; border-left:4px solid #8b5cf6; transition:transform 0.3s;" onmouseover="this.style.transform='translateX(8px)'" onmouseout="this.style.transform='translateX(0)'">
+                        <span style="color:#8b5cf6; font-weight:600; font-size:0.9rem;">📥 Submission Integrity</span>
+                        <span style="font-weight:800; font-size:1.1rem;">${assignRate.toFixed(1)}%</span>
+                    </div>
+                `;
+            }
+
+            balanceChartInstance = new Chart(ctx, {
+                type: 'polarArea',
+                data: {
+                    labels: ['Attendance', 'Assessment', 'Assignments'],
+                    datasets: [{
+                        data: [currentAttendance, avgExamPct, assignRate],
+                        backgroundColor: [
+                            'rgba(56, 189, 248, 0.5)',
+                            'rgba(16, 185, 129, 0.5)',
+                            'rgba(139, 92, 246, 0.5)'
+                        ],
+                        borderColor: ['#38bdf8', '#10b981', '#8b5cf6'],
+                        borderWidth: 3,
+                        hoverBorderWidth: 5,
+                        hoverBorderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 100,
+                            grid: { color: 'rgba(255,255,255,0.08)', lineWidth: 1 },
+                            angleLines: { color: 'rgba(255,255,255,0.1)' },
+                            ticks: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleFont: { size: 14, weight: 'bold' },
+                            bodyFont: { size: 13 },
+                            padding: 16,
+                            cornerRadius: 12,
+                            displayColors: true,
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.label} Synergy: ${ctx.parsed.r.toFixed(1)}%`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderAssignmentChart() {
+            if (assignmentChartInstance) assignmentChartInstance.destroy();
+            const submitted = assignmentsAI.filter(a => a.submitted_at).length;
+            const pending = assignmentsAI.length - submitted;
+
+            const legend = document.getElementById('assignment-legend');
+            if (legend) {
+                legend.innerHTML = `
+                    <div style="display:flex; align-items:center; gap:10px; justify-content:space-between; background:rgba(139,92,246,0.1); padding:0.8rem; border-radius:10px;">
+                        <span style="color:#8b5cf6; font-weight:600;">Submitted</span>
+                        <span style="font-weight:800;">${submitted}</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; justify-content:space-between; background:rgba(239,68,68,0.1); padding:0.8rem; border-radius:10px;">
+                        <span style="color:#ef4444; font-weight:600;">Pending</span>
+                        <span style="font-weight:800;">${pending}</span>
+                    </div>
+                `;
+            }
+
+            assignmentChartInstance = new Chart(document.getElementById('assignmentChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Submitted', 'Pending'],
+                    datasets: [{
+                        data: [submitted, pending],
+                        backgroundColor: ['#8b5cf6', '#ef4444'],
+                        borderWidth: 0,
+                        cutout: '70%'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function renderGradeChart() {
+            if (gradeChartInstance) gradeChartInstance.destroy();
+            const ctx = document.getElementById('gradeChart').getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(59, 130, 246, 0.6)');
+            gradient.addColorStop(1, 'rgba(59, 130, 246, 0.05)');
+
+            gradeChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: examsAI.map(e => e.title),
+                    datasets: [{ 
+                        label: 'Assessment Score %', 
+                        data: examsAI.map(e => e.percentage), 
+                        backgroundColor: gradient,
+                        borderColor: 'var(--primary)',
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        hoverBackgroundColor: 'var(--primary)'
+                    }]
+                },
+                options: { 
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            padding: 12,
+                            cornerRadius: 10
+                        }
+                    }, 
+                    scales: { 
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } }, 
+                        y: { 
+                            min: 0, 
+                            max: 100, 
+                            grid: { color: 'rgba(255,255,255,0.05)' }, 
+                            ticks: { 
+                                color: '#94a3b8',
+                                callback: (val) => val + '%'
+                            } 
+                        } 
+                    } 
+                }
+            });
+        }
+
+        function generateAnalytics() {
+            const el = document.getElementById('analytics-text');
+            if (!el) return;
+            const scored = (examsAI || []).filter(e => e.my_score !== null);
+            if (!scored.length) {
+                el.innerHTML = '<span style="font-size:0.9rem; font-weight:normal; color:var(--text-muted);">📈 Awaiting first assessment...</span>';
+                return;
+            }
+            const avgPct = scored.reduce((a, b) => a + b.percentage, 0) / scored.length;
+            el.innerHTML = `${avgPct.toFixed(1)}%`;
+        }
+
+        async function getPrediction() {
+            const el = document.getElementById('prediction-text');
+            if (!el) return;
+            const scored = (examsAI || []).filter(e => e.my_score !== null && e.my_score !== undefined);
+            const assignments = assignmentsAI || [];
+
+            const avgExamPct = examsAI.length ? examsAI.reduce((a, b) => a + b.percentage, 0) / examsAI.length : 0;
+            const submittedCount = assignments.filter(a => a.submitted_at).length;
+            const assignRate = assignments.length ? (submittedCount / assignments.length) * 100 : 0;
+            const currentAttendanceText = document.getElementById('attendance-pct').innerText;
+            const currentAttendance = parseFloat(currentAttendanceText) || 0;
+
+            try {
+                const res = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ attendance: currentAttendance, assignments: assignRate, exam_score: avgExamPct })
+                });
+                const data = await res.json();
+
+                const riskColor = data.risk === 'High' ? 'var(--danger)' : data.risk === 'Medium' ? 'var(--warning)' : 'var(--success)';
+                const badge = document.getElementById('diagnostic-badge');
+                if (badge) {
+                    badge.innerText = data.prediction.toUpperCase();
+                    badge.style.background = riskColor;
+                }
+                el.innerHTML = `
+                    <div style="margin-bottom: 1rem; padding: 1.2rem; background: rgba(255,255,255,0.03); border-radius: 12px; border-left: 4px solid ${riskColor};">
+                        <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 8px; font-weight: 500;">Diagnostic Advice:</span>
+                        <p style="font-size: 1.05rem; line-height: 1.6;">${data.advice}</p>
+                    </div>
+                    <div style="display: flex; gap: 2.5rem; font-size: 0.9rem;">
+                        <span><strong style="color: ${riskColor};">Risk Index:</strong> ${data.risk}</span>
+                        <span><strong>Algorithm Confidence:</strong> ${data.confidence}%</span>
+                    </div>
+                `;
+            } catch (e) {
+                console.error('Prediction sync error:', e);
+                el.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:1rem;">Diagnostic engine initializing...</p>';
+            }
+        }
+
+        async function fetchAIStats() {
+            try {
+                const aiSection = document.getElementById('section-ai');
+                if (aiSection && aiSection.style.display === 'none') return;
+
+                const res = await fetch('/api/student/ai-stats');
+                const data = await res.json();
+
+                attendanceData = data.attendance || [];
+                // Normalize exam scores to percentages for the prediction engine
+                examsAI = (data.exams || []).map(e => {
+                    const score = Number(e.my_score) || 0;
+                    const total = Number(e.total_ques) || 10; // Default to 10 if missing
+                    return {
+                        title: e.title || 'Assessment',
+                        my_score: score,
+                        total_ques: total,
+                        percentage: (score / total) * 100
+                    };
+                });
+                assignmentsAI = data.assignments || [];
+
+                renderBalanceChart();
+                renderAssignmentChart();
+                renderGradeChart();
+                generateAnalytics();
+                getPrediction();
+            } catch (e) { console.error('AI stats error:', e); }
+        }
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            setInterval(() => document.getElementById('timer').innerText = new Date().toLocaleTimeString(), 1000);
+            const user = await checkAuth();
+            if (!user) return;
+            loadDashboard();
+            loadMaterials();
+            // AI auto-refresh every 15s
+            setInterval(fetchAIStats, 15000);
+        });
+        // ============================================================
+        // MANAGEMENT PROFILE
+        // ============================================================
+        function switchProfileTab(tab) {
+            document.querySelectorAll('.profile-tab-content').forEach(c => c.style.display = 'none');
+            document.querySelectorAll('.profile-tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('profile-' + tab).style.display = 'block';
+            event.target.classList.add('active');
+        }
+
+        async function loadStudentProfile() {
+            try {
+                const res = await fetch('/api/student/profile');
+                const data = await res.json();
+                if (data.error) return;
+
+                // Update Form Fields
+                document.getElementById('prof-fullname').value = data.fullname || '';
+                document.getElementById('prof-email').value = data.email || '';
+                document.getElementById('prof-username').value = data.username || '';
+
+                // Update Summary Card
+                document.getElementById('summary-fullname').innerText = data.fullname || 'Student Member';
+                document.getElementById('summary-email').innerText = data.email || '-';
+                document.getElementById('summary-username').innerText = data.username || '-';
+                
+                if (data.profile_pic) {
+                    document.getElementById('profile-img-display').src = data.profile_pic;
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function updateStudentProfile(e) {
+            e.preventDefault();
+            const res = await fetch('/api/student/profile', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    fullname: document.getElementById('prof-fullname').value,
+                    email: document.getElementById('prof-email').value
+                })
+            });
+            if (res.ok) {
+                showToast('Identity profile updated successfully.');
+                loadStudentProfile();
+            } else {
+                showToast('Failed to update profile.', 'error');
+            }
+        }
+
+        async function changeStudentPassword(e) {
+            e.preventDefault();
+            const newP = document.getElementById('new-pass').value;
+            const confP = document.getElementById('confirm-pass').value;
+            if (newP !== confP) return showToast('Passwords do not match.', 'error');
+
+            const res = await fetch('/api/student/change-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    old_password: document.getElementById('old-pass').value,
+                    new_password: newP
+                })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                showToast('Security credentials updated.');
+                e.target.reset();
+            } else {
+                showToast(data.error || 'Authorization failed.', 'error');
+            }
+        }
+
+        async function uploadProfilePhoto(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Check file size (2MB)
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('Image is too large. Max limit is 2MB.', 'error');
+                e.target.value = ''; // Reset input
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await fetch('/api/profile/upload-photo', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    document.getElementById('profile-img-display').src = data.profile_pic;
+                    showToast('Profile photo updated.');
+                } else {
+                    showToast(data.error || 'Upload failed.', 'error');
+                }
+            } catch (e) {
+                showToast('Network error during upload.', 'error');
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+    </script>
+</body>
+
+</html>

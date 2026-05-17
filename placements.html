@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Placements & Results | College ERP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --bg: #0b0f1e;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #f1f5f9;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+        }
+
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+        }
+
+        nav {
+            padding: 20px 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--primary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .stat-card {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .stat-card h2 {
+            font-size: 3rem;
+            margin: 0;
+            color: #fff;
+        }
+
+        .stat-card p {
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .table-container {
+            margin-top: 40px;
+            padding: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 2px solid var(--border);
+            color: var(--primary);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            color: #cbd5e1;
+        }
+
+        .btn-portal {
+            display: inline-block;
+            padding: 12px 24px;
+            background: var(--primary);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .btn-portal:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+    <nav
+        style="padding: 20px 8%; display: flex; justify-content: space-between; align-items: center; background: rgba(0, 0, 0, 0.4); border-bottom: 1px solid var(--border); backdrop-filter: blur(10px); position: fixed; width: 100%; top: 0; left: 0; z-index: 1000; box-sizing: border-box;">
+        <a href="/"
+            style="color: #fff; text-decoration: none; font-weight: 700; font-size: 1.5rem; display: flex; align-items: center; gap: 10px;">🎓
+            College ERP</a>
+        <div style="display: flex; gap: 30px; align-items: center; flex-wrap: wrap;">
+            <a href="/" style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;"
+                onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Home</a>
+            <a href="/courses" style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;"
+                onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Courses</a>
+            <a href="/placements"
+                style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;"
+                onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Placements</a>
+            <a href="/admissions"
+                style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;"
+                onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Admissions</a>
+            <a href="/events" style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;"
+                onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Events</a>
+            <a href="/support" style="color: #ccc; text-decoration: none; font-size: 0.95rem; transition: color 0.3s;"
+                onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ccc'">Support</a>
+        </div>
+    </nav>
+    <div style="height: 120px;"></div>
+    <div class="container">
+        <h1>Placement & Career Excellence</h1>
+        <div class="stats-grid">
+            <div class="stat-card glass">
+                <h2>95 %</h2>
+                <p>Average Placement Rate</p>
+            </div>
+            <div class="stat-card glass">
+                <h2>$24k</h2>
+                <p>Highest Package</p>
+            </div>
+            <div class="stat-card glass">
+                <h2>500+</h2>
+                <p>Partner Companies</p>
+            </div>
+        </div>
+        <div class="table-container glass">
+            <h2>Recent Recruiting Partners</h2>
+            <table>
+                <tr>
+                    <th>Company</th>
+                    <th>Package</th>
+                    <th>Location</th>
+                </tr>
+                <tr>
+                    <td>Tech Mahindra</td>
+                    <td>$12,000</td>
+                    <td>Bangalore, India</td>
+                </tr>
+                <tr>
+                    <td>Infosys</td>
+                    <td>$10,500</td>
+                    <td>Hyderabad, India</td>
+                </tr>
+                <tr>
+                    <td>Microsoft</td>
+                    <td>$22,000</td>
+                    <td>Redmond, USA</td>
+                </tr>
+                <tr>
+                    <td>Wipro</td>
+                    <td>$9,800</td>
+                    <td>Mumbai, India</td>
+                </tr>
+            </table>
+        </div>
+        <div style="text-align: center; margin-top: 60px;">
+            <a href="/" class="btn-portal">Explore Student Hub →</a>
+        </div>
+    </div>
+</body>
+
+</html>

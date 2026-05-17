@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Payment — College BES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --bg: #0b0f1e;
+            --glass: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --info: #3b82f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            background-image: radial-gradient(circle at 50% -20%, rgba(16, 185, 129, 0.15), transparent);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .checkout-header {
+            margin-bottom: 30px;
+        }
+
+        .checkout-header .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--primary);
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .checkout-header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .checkout-header p {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .timer-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 8px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .timer-bar #timer {
+            color: var(--info);
+            font-weight: 700;
+        }
+
+        .network-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            margin-bottom: 15px;
+            padding: 6px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .network-status.online {
+            color: var(--primary);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .network-status.offline {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .network-status .retry-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            cursor: pointer;
+            margin-left: 8px;
+            display: none;
+        }
+
+        .network-status.offline .retry-btn {
+            display: inline-block;
+        }
+
+        .order-summary {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 30px;
+            text-align: left;
+            border: 1px solid var(--border);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .summary-row.total {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: white;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .method-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 15px 10px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .method-card i {
+            font-size: 1.4rem;
+            color: var(--muted);
+            transition: 0.3s;
+        }
+
+        .method-card span {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .method-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateY(-2px);
+        }
+
+        .method-card.active {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);
+        }
+
+        .method-card.active i,
+        .method-card.active span {
+            color: var(--primary);
+        }
+
+        .payment-form-area {
+            min-height: 180px;
+        }
+
+        .input-fields {
+            text-align: left;
+            margin-bottom: 25px;
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            color: white;
+            outline: none;
+            transition: 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .input-group input:focus {
+            border-color: var(--info);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .qr-area {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            border: 1px dashed var(--border);
+            margin-bottom: 20px;
+        }
+
+        .qr-area img {
+            width: 160px;
+            height: 160px;
+            padding: 10px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-pay {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), #34d399);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.4s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 10px 20px -10px rgba(16, 185, 129, 0.5);
+        }
+
+        .btn-pay:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px -10px rgba(16, 185, 129, 0.6);
+            filter: brightness(1.1);
+        }
+
+        .btn-pay:disabled {
+            background: var(--muted);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .secure-footer {
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .secure-footer div {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .secure-footer i {
+            color: var(--primary);
+        }
+
+        .back-link {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .back-link:hover {
+            color: white;
+        }
+
+        /* Success State */
+        .success-overlay {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .success-overlay i {
+            font-size: 5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" id="mainContainer">
+        <a href="/" class="back-link"><i class="fas fa-arrow-left"></i> Cancel</a>
+
+        <div id="checkoutView">
+            <div class="checkout-header">
+                <span class="badge">SECURE GATEWAY</span>
+                <h1>Finalize Enrollment</h1>
+                <p>Complete your payment to activate your student account.</p>
+            </div>
+
+            <div class="timer-bar">
+                <i class="far fa-clock"></i>
+                <span>Session expires in:</span>
+                <span id="timer">10:00</span>
+            </div>
+
+            <div id="netStatus" class="network-status online">
+                <i class="fas fa-signal"></i>
+                <span>Connection Secure</span>
+            </div>
+
+            <div class="order-summary">
+                <div class="summary-row">
+                    <span style="color: var(--muted);">Admission Fee</span>
+                    <span id="admission-fee-display">₹0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span style="color: var(--muted);">Processing Fee</span>
+                    <span>₹0.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total Payable</span>
+                    <span id="total-fee-display">₹0.00</span>
+                </div>
+                <div style="margin-top: 15px; font-size: 0.7rem; color: var(--muted);">
+                    Transaction ID: <span id="txnId">TXN-0000000000</span>
+                </div>
+            </div>
+
+            <div class="payment-methods">
+                <div class="method-card active" onclick="selectMethod('card', event)">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Card</span>
+                </div>
+                <div class="method-card" onclick="selectMethod('upi', event)">
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>UPI</span>
+                </div>
+                <div class="method-card" onclick="selectMethod('net', event)">
+                    <i class="fas fa-university"></i>
+                    <span>Bank</span>
+                </div>
+            </div>
+
+            <div class="payment-form-area">
+                <div id="card-fields" class="input-fields" style="display: block;">
+                    <div class="input-group">
+                        <label>Cardholder Name</label>
+                        <input type="text" placeholder="e.g. JOHN DOE">
+                    </div>
+                    <div class="input-group">
+                        <label>Card Number</label>
+                        <input type="text" placeholder="0000 0000 0000 0000">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="input-group">
+                            <label>Expiry Date</label>
+                            <input type="text" placeholder="MM/YY">
+                        </div>
+                        <div class="input-group">
+                            <label>CVV Code</label>
+                            <input type="password" placeholder="***">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="upi-fields" class="input-fields">
+                    <div class="qr-area">
+                        <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 12px;">Scan with GPay, PhonePe,
+                            or Paytm</p>
+                        <img src="/static/images/razorpay_qr.png" alt="QR Code">
+                    </div>
+                    <div class="input-group">
+                        <label>Or Enter VPA (UPI ID)</label>
+                        <input type="text" placeholder="username@upi">
+                    </div>
+                </div>
+
+                <div id="net-fields" class="input-fields">
+                    <div class="input-group">
+                        <label>Select Preferred Bank</label>
+                        <select>
+                            <option value="" disabled selected>Choose your bank</option>
+                            <option>HDFC Bank</option>
+                            <option>SBI Bank</option>
+                            <option>ICICI Bank</option>
+                            <option>Axis Bank</option>
+                            <option>Kotak Mahindra</option>
+                        </select>
+                    </div>
+                    <p style="font-size: 0.8rem; color: var(--muted);">You will be redirected to your bank's secure
+                        site.</p>
+                </div>
+            </div>
+
+            <button id="payBtn" class="btn-pay">
+                <i class="fas fa-lock"></i>
+                <span id="pay-btn-text">Pay ₹0.00 Securely</span>
+            </button>
+
+            <div class="secure-footer">
+                <div><i class="fas fa-shield-alt"></i> PCI DSS Compliant</div>
+                <div><i class="fas fa-check-circle"></i> SSL Encrypted</div>
+            </div>
+        </div>
+
+        <div id="successView" class="success-overlay">
+            <i class="fas fa-check-circle"></i>
+            <h1 style="color: white; margin-bottom: 10px;">Payment Successful!</h1>
+            <p style="margin-bottom: 30px;">Your transaction has been verified. Redirecting to your dashboard...</p>
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <script>
+        // Generate random TXN ID
+        document.getElementById('txnId').innerText = 'TXN-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+
+        // Network Status Check
+        async function updateOnlineStatus() {
+            const status = document.getElementById('netStatus');
+            const payBtn = document.getElementById('payBtn');
+            
+            if (!navigator.onLine) {
+                status.className = 'network-status offline';
+                status.innerHTML = '<i class="fas fa-wifi-slash"></i> <span>Browser Offline</span> <button class="retry-btn" onclick="updateOnlineStatus()">Retry</button>';
+                payBtn.disabled = true;
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/status', { cache: 'no-store' });
+                const data = await res.json();
+                
+                if (data.backend === 'connected' && data.database === 'connected') {
+                    status.className = 'network-status online';
+                    status.innerHTML = '<i class="fas fa-check-circle"></i> <span>System Fully Operational</span>';
+                    payBtn.disabled = false;
+                } else if (data.backend === 'connected') {
+                    status.className = 'network-status offline';
+                    status.innerHTML = '<i class="fas fa-database"></i> <span>Database Syncing...</span> <button class="retry-btn" onclick="updateOnlineStatus()">Retry</button>';
+                    payBtn.disabled = true;
+                }
+            } catch (e) {
+                status.className = 'network-status offline';
+                status.innerHTML = '<i class="fas fa-server"></i> <span>Waiting for Server...</span> <button class="retry-btn" onclick="updateOnlineStatus()">Retry</button>';
+                payBtn.disabled = true;
+            }
+        }
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        setInterval(updateOnlineStatus, 10000); // Check every 10 seconds
+        updateOnlineStatus();
+
+        // Fetch Fee Info
+        let currentFee = 500;
+        async function loadFeeInfo() {
+            try {
+                const res = await fetch('/api/student/fee-info');
+                const data = await res.json();
+                if (data.fees) {
+                    currentFee = data.fees;
+                    document.getElementById('admission-fee-display').innerText = `₹${parseFloat(currentFee).toLocaleString()}`;
+                    document.getElementById('total-fee-display').innerText = `₹${parseFloat(currentFee).toLocaleString()}`;
+                    document.getElementById('pay-btn-text').innerText = `Pay ₹${parseFloat(currentFee).toLocaleString()} Securely`;
+                }
+            } catch (e) {
+                console.error("Fee load error:", e);
+            }
+        }
+        loadFeeInfo();
+
+        // Timer Logic
+        let timeLeft = 600; // 10 minutes
+        const timerEl = document.getElementById('timer');
+        const countdown = setInterval(() => {
+            timeLeft--;
+            const m = Math.floor(timeLeft / 60);
+            const s = timeLeft % 60;
+            timerEl.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+            if (timeLeft <= 0) clearInterval(countdown);
+        }, 1000);
+
+        function selectMethod(method, event) {
+            document.querySelectorAll('.method-card').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.input-fields').forEach(f => f.style.display = 'none');
+
+            const card = event.currentTarget;
+            card.classList.add('active');
+            document.getElementById(method + '-fields').style.display = 'block';
+        }
+
+        document.getElementById('payBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('payBtn');
+            const btnText = btn.querySelector('span');
+            const btnIcon = btn.querySelector('i');
+
+            btn.disabled = true;
+            btnText.innerText = 'Processing Payment...';
+            btnIcon.className = 'fas fa-spinner fa-spin';
+            
+            try {
+                // Check local connectivity first
+                if (!navigator.onLine) {
+                    throw new Error('OFFLINE');
+                }
+
+                // Simulate gateway interaction
+                await new Promise(r => setTimeout(r, 2000));
+
+                const res = await fetch('/api/student/pay', { 
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        amount: currentFee,
+                        txn_id: document.getElementById('txnId').innerText,
+                        method: document.querySelector('.method-card.active span').innerText.toLowerCase()
+                    })
+                });
+                
+                if (!res.ok) {
+                    const errorData = await res.json().catch(() => ({}));
+                    throw new Error(errorData.error || `Server responded with ${res.status}`);
+                }
+
+                const data = await res.json();
+
+                if (data.success) {
+                    // Start celebration
+                    const duration = 3 * 1000;
+                    const end = Date.now() + duration;
+
+                    (function frame() {
+                        confetti({
+                            particleCount: 3,
+                            angle: 60,
+                            spread: 55,
+                            origin: { x: 0 },
+                            colors: ['#10b981', '#3b82f6']
+                        });
+                        confetti({
+                            particleCount: 3,
+                            angle: 120,
+                            spread: 55,
+                            origin: { x: 1 },
+                            colors: ['#10b981', '#3b82f6']
+                        });
+
+                        if (Date.now() < end) {
+                            requestAnimationFrame(frame);
+                        }
+                    }());
+
+                    // Switch view
+                    document.getElementById('checkoutView').style.display = 'none';
+                    document.getElementById('successView').style.display = 'flex';
+                    
+                    setTimeout(() => {
+                        window.location.href = '/student-dashboard';
+                    }, 4000);
+                } else {
+                    throw new Error(data.error || 'Transaction declined.');
+                }
+            } catch (e) {
+                if (e.message === 'OFFLINE') {
+                    alert('You are currently offline. Please check your internet connection.');
+                } else {
+                    alert('Payment Error: ' + e.message);
+                }
+                btn.disabled = false;
+                btnText.innerText = `Pay ₹${parseFloat(currentFee).toLocaleString()} Securely`;
+                btnIcon.className = 'fas fa-lock';
+            }
+        });
+    </script>
+</body>
+
+</html>
